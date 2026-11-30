@@ -27,6 +27,32 @@ import (
 	"time"
 )
 
+// DocumentMetadataContentLayer
+type DocumentMetadataContentLayer string
+
+const (
+	// Default value.
+	DocumentMetadataContentLayerUnspecified DocumentMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
+	// Rendered page images.
+	DocumentMetadataContentLayerPageImage DocumentMetadataContentLayer = "PAGE_IMAGE"
+	// Extracted page text.
+	DocumentMetadataContentLayerPageText DocumentMetadataContentLayer = "PAGE_TEXT"
+)
+
+// SpreadsheetMetadataContentLayer
+type SpreadsheetMetadataContentLayer string
+
+const (
+	// Default value.
+	SpreadsheetMetadataContentLayerUnspecified SpreadsheetMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
+	// Cell values, merges, and formats.
+	SpreadsheetMetadataContentLayerData SpreadsheetMetadataContentLayer = "DATA"
+	// Formula expressions and their computed results.
+	SpreadsheetMetadataContentLayerFormulas SpreadsheetMetadataContentLayer = "FORMULAS"
+	// A rendered image of the sheet.
+	SpreadsheetMetadataContentLayerVisual SpreadsheetMetadataContentLayer = "VISUAL"
+)
+
 // How the model processes this part's media for understanding. Only meaningful for
 // video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore
 // this field.
@@ -81,6 +107,41 @@ const (
 	// Add the result to the conversation context, interrupt ongoing generation and prompt
 	// to generate output.
 	FunctionResponseSchedulingInterrupt FunctionResponseScheduling = "INTERRUPT"
+)
+
+// VideoMetadataContentLayer
+type VideoMetadataContentLayer string
+
+const (
+	// Default value.
+	VideoMetadataContentLayerUnspecified VideoMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
+	// Extract video frames.
+	VideoMetadataContentLayerFrames VideoMetadataContentLayer = "FRAMES"
+	// Extract audio track.
+	VideoMetadataContentLayerAudio VideoMetadataContentLayer = "AUDIO"
+	// Extract audio transcript.
+	VideoMetadataContentLayerTranscript VideoMetadataContentLayer = "TRANSCRIPT"
+)
+
+// The type of tool that was called.
+type ToolType string
+
+const (
+	// Unspecified tool type.
+	ToolTypeUnspecified ToolType = "TOOL_TYPE_UNSPECIFIED"
+	// Google search tool, maps to Tool.google_search.search_types.web_search.
+	ToolTypeGoogleSearchWeb ToolType = "GOOGLE_SEARCH_WEB"
+	// Image search tool, maps to Tool.google_search.search_types.image_search.
+	ToolTypeGoogleSearchImage ToolType = "GOOGLE_SEARCH_IMAGE"
+	// URL context tool, maps to Tool.url_context.
+	ToolTypeURLContext ToolType = "URL_CONTEXT"
+	// Google maps tool, maps to Tool.google_maps.
+	ToolTypeGoogleMaps ToolType = "GOOGLE_MAPS"
+	// File search tool, maps to Tool.file_search. This enum value is not supported in Vertex
+	// AI.
+	ToolTypeFileSearch ToolType = "FILE_SEARCH"
+	// Media Processing tool types (e.g. video, audio, etc.).
+	ToolTypeMediaProcessing ToolType = "MEDIA_PROCESSING"
 )
 
 // Data type of the schema field.
@@ -236,6 +297,21 @@ const (
 	DynamicRetrievalConfigModeUnspecified DynamicRetrievalConfigMode = "MODE_UNSPECIFIED"
 	// Run retrieval only when system decides it is necessary.
 	DynamicRetrievalConfigModeDynamic DynamicRetrievalConfigMode = "MODE_DYNAMIC"
+)
+
+// Controls text normalization before speech synthesis.
+type TextNormalization string
+
+const (
+	// Unspecified text normalization mode. Defaults to `AUTO`.
+	TextNormalizationUnspecified TextNormalization = "TEXT_NORMALIZATION_UNSPECIFIED"
+	// Automatically determines whether to apply text normalization based on the model and
+	// speech mode.
+	TextNormalizationAuto TextNormalization = "AUTO"
+	// Enables text normalization for numbers, currencies, dates, and units.
+	TextNormalizationEnabled TextNormalization = "ENABLED"
+	// Disables text normalization for pre-normalized or phonetic inputs.
+	TextNormalizationDisabled TextNormalization = "DISABLED"
 )
 
 // The number of thoughts tokens that the model should generate.
@@ -944,52 +1020,6 @@ const (
 	PartMediaResolutionLevelMediaResolutionUltraHigh PartMediaResolutionLevel = "MEDIA_RESOLUTION_ULTRA_HIGH"
 )
 
-// The type of tool in the function call.
-type ToolType string
-
-const (
-	// Unspecified tool type.
-	ToolTypeUnspecified ToolType = "TOOL_TYPE_UNSPECIFIED"
-	// Google search tool, maps to Tool.google_search.search_types.web_search.
-	ToolTypeGoogleSearchWeb ToolType = "GOOGLE_SEARCH_WEB"
-	// Image search tool, maps to Tool.google_search.search_types.image_search.
-	ToolTypeGoogleSearchImage ToolType = "GOOGLE_SEARCH_IMAGE"
-	// URL context tool, maps to Tool.url_context.
-	ToolTypeURLContext ToolType = "URL_CONTEXT"
-	// Google maps tool, maps to Tool.google_maps.
-	ToolTypeGoogleMaps ToolType = "GOOGLE_MAPS"
-	// File search tool, maps to Tool.file_search.
-	ToolTypeFileSearch ToolType = "FILE_SEARCH"
-	// Media processing tool.
-	ToolTypeMediaProcessing ToolType = "MEDIA_PROCESSING"
-)
-
-// Content layers to extract from a document.
-type DocumentMetadataContentLayer string
-
-const (
-	// Default value.
-	DocumentMetadataContentLayerUnspecified DocumentMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
-	// Rendered page images.
-	DocumentMetadataContentLayerPageImage DocumentMetadataContentLayer = "PAGE_IMAGE"
-	// Extracted page text.
-	DocumentMetadataContentLayerPageText DocumentMetadataContentLayer = "PAGE_TEXT"
-)
-
-// Content layers to extract from a spreadsheet.
-type SpreadsheetMetadataContentLayer string
-
-const (
-	// Default value.
-	SpreadsheetMetadataContentLayerUnspecified SpreadsheetMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
-	// Cell values, merges, and formats.
-	SpreadsheetMetadataContentLayerData SpreadsheetMetadataContentLayer = "DATA"
-	// Formula expressions and their computed results.
-	SpreadsheetMetadataContentLayerFormulas SpreadsheetMetadataContentLayer = "FORMULAS"
-	// A rendered image of the sheet.
-	SpreadsheetMetadataContentLayerVisual SpreadsheetMetadataContentLayer = "VISUAL"
-)
-
 // Resource scope.
 type ResourceScope string
 
@@ -1010,21 +1040,6 @@ const (
 	FeatureSelectionPreferencePrioritizeQuality FeatureSelectionPreference = "PRIORITIZE_QUALITY"
 	FeatureSelectionPreferenceBalanced          FeatureSelectionPreference = "BALANCED"
 	FeatureSelectionPreferencePrioritizeCost    FeatureSelectionPreference = "PRIORITIZE_COST"
-)
-
-// Text normalization mode for speech synthesis.
-type TextNormalization string
-
-const (
-	// Unspecified text normalization mode. Defaults to `AUTO`.
-	TextNormalizationUnspecified TextNormalization = "TEXT_NORMALIZATION_UNSPECIFIED"
-	// Automatically determines whether to apply text normalization based on the model and
-	// speech mode.
-	TextNormalizationAuto TextNormalization = "AUTO"
-	// Enables text normalization for numbers, currencies, dates, and units.
-	TextNormalizationEnabled TextNormalization = "ENABLED"
-	// Disables text normalization for pre-normalized or phonetic inputs.
-	TextNormalizationDisabled TextNormalization = "DISABLED"
 )
 
 // Enum representing the Gemini Enterprise Agent Platform embedding API to use.
@@ -1377,56 +1392,12 @@ const (
 	TurnCoverageTurnIncludesAudioActivityAndAllVideo TurnCoverage = "TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO"
 )
 
-// Content layers to extract from a video.
-type VideoMetadataContentLayer string
-
-const (
-	// Default value.
-	VideoMetadataContentLayerUnspecified VideoMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
-	// Extract video frames.
-	VideoMetadataContentLayerFrames VideoMetadataContentLayer = "FRAMES"
-	// Extract audio track.
-	VideoMetadataContentLayerAudio VideoMetadataContentLayer = "AUDIO"
-	// Extract audio transcript.
-	VideoMetadataContentLayerTranscript VideoMetadataContentLayer = "TRANSCRIPT"
-)
-
 // Media resolution for the input media.
 type PartMediaResolution struct {
 	// Optional. The tokenization quality used for given media.
 	Level PartMediaResolutionLevel `json:"level,omitempty"`
 	// Optional. Specifies the required sequence length for media tokenization.
 	NumTokens *int32 `json:"numTokens,omitempty"`
-}
-
-// A predicted server-side `ToolCall` returned from the model.
-// This message contains information about a tool that the model wants to invoke.
-// The client is NOT expected to execute this `ToolCall`. Instead, the
-// client should pass this `ToolCall` back to the API in a subsequent turn
-// within a `Content` message, along with the corresponding `ToolResponse`.
-type ToolCall struct {
-	// Optional. Unique identifier of the tool call. The server returns the tool response
-	// with the matching `id`.
-	ID string `json:"id,omitempty"`
-	// Optional. The type of tool that was called.
-	ToolType ToolType `json:"toolType,omitempty"`
-	// Optional. The tool call arguments. Example: {"arg1": "value1", "arg2": "value2"}.
-	Args map[string]any `json:"args,omitempty"`
-}
-
-// The output from a server-side `ToolCall` execution.
-// This message contains the results of a tool invocation that was initiated by a
-// `ToolCall` from the model. The client should pass this `ToolResponse` back to
-// the API in a subsequent turn within a `Content` message, along with the
-// corresponding `ToolCall`.
-type ToolResponse struct {
-	// Optional. The identifier of the tool call this response is for.
-	ID string `json:"id,omitempty"`
-	// Optional. The type of tool that was called, matching the tool_type in the corresponding
-	// ToolCall.
-	ToolType ToolType `json:"toolType,omitempty"`
-	// Optional. The tool response.
-	Response map[string]any `json:"response,omitempty"`
 }
 
 // Extra metadata associated with the part for speech synthesis.
@@ -1459,11 +1430,11 @@ type DocumentMetadata struct {
 // `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
 // contains a spreadsheet to configure static spreadsheet preprocessing.
 type SpreadsheetMetadata struct {
-	// Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10").
-	// If not set, the full occupied area of the sheet is used.
+	// Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set,
+	// the full occupied area of the sheet is used.
 	VisibleCells string `json:"visibleCells,omitempty"`
-	// Optional. The 1-indexed index of the sheet to extract, in workbook order. If
-	// not set, the first sheet is used.
+	// Optional. The 1-indexed index of the sheet to extract, in workbook order. If not
+	// set, all sheets are extracted.
 	SheetIndex *int32 `json:"sheetIndex,omitempty"`
 	// Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS]
 	// when SpreadsheetMetadata is set.
@@ -1475,11 +1446,9 @@ type SpreadsheetMetadata struct {
 // when `inline_data` or `file_data` contains audio to configure static audio
 // preprocessing.
 type AudioMetadata struct {
-	// Optional. The start offset of the audio, relative to the start of the audio
-	// stream.
+	// Optional. The start offset of the audio, relative to the start of the audio stream.
 	StartOffset time.Duration `json:"startOffset,omitempty"`
-	// Optional. The end offset of the audio, relative to the start of the audio
-	// stream.
+	// Optional. The end offset of the audio, relative to the start of the audio stream.
 	EndOffset time.Duration `json:"endOffset,omitempty"`
 }
 
@@ -1619,9 +1588,8 @@ type FunctionResponseBlob struct {
 	// Required. Raw bytes.
 	Data []byte `json:"data,omitempty"`
 	// Optional. Display name of the blob. Used to provide a label or filename to distinguish
-	// blobs. This field is only returned in PromptMessage for prompt management. It is
-	// currently used in the Gemini GenerateContent calls only when server side tools (code_execution,
-	// google_search, and url_context) are enabled.
+	// blobs, and to reference the blob from `FunctionResponse.response` (for example, via
+	// `{"$ref": ""}`).
 	DisplayName string `json:"displayName,omitempty"`
 }
 
@@ -1631,10 +1599,9 @@ type FunctionResponseFileData struct {
 	FileURI string `json:"fileUri,omitempty"`
 	// Required. The IANA standard MIME type of the source data.
 	MIMEType string `json:"mimeType,omitempty"`
-	// Optional. Display name of the file data. Used to provide a label or filename to distinguish
-	// file datas. This field is only returned in PromptMessage for prompt management. It
-	// is currently used in the Gemini GenerateContent calls only when server side tools
-	// (code_execution, google_search, and url_context) are enabled.
+	// Optional. Display name of the file. Used to provide a label or filename to distinguish
+	// file data, and to reference the file from `FunctionResponse.response` (for example,
+	// via `{"$ref": ""}`).
 	DisplayName string `json:"displayName,omitempty"`
 }
 
@@ -1719,9 +1686,9 @@ type FunctionResponsePart struct {
 	InlineData *FunctionResponseBlob `json:"inlineData,omitempty"`
 	// URI based data.
 	FileData *FunctionResponseFileData `json:"fileData,omitempty"`
-	// Optional. How the model processes this part's media for understanding. Only meaningful
-	// for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore
-	// this field. This field is not supported in Vertex AI.
+	// Optional. Processes this part's media for understanding. Only meaningful for video
+	// parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this
+	// field.
 	MediaProcessing MediaProcessing `json:"mediaProcessing,omitempty"`
 	// Optional. Media resolution for the input media.
 	MediaResolution *PartMediaResolution `json:"mediaResolution,omitempty"`
@@ -1802,6 +1769,39 @@ type Blob struct {
 	DisplayName string `json:"displayName,omitempty"`
 	// Required. The IANA standard MIME type of the source data.
 	MIMEType string `json:"mimeType,omitempty"`
+}
+
+// A predicted server-side `ToolCall` returned from the model. This message contains
+// information about a tool that the model wants to invoke. The client is NOT expected
+// to execute this `ToolCall`. Instead, the client should pass this `ToolCall` back
+// to the API in a subsequent turn within a `Content` message, along with the corresponding
+// `ToolResponse`.
+type ToolCall struct {
+	// Optional. Unique identifier of the tool call. The server returns the tool response
+	// with the matching `id`.
+	ID string `json:"id,omitempty"`
+	// Optional. The type of tool that was called.
+	ToolType ToolType `json:"toolType,omitempty"`
+	// Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2"
+	// , ...}
+	Args map[string]any `json:"args,omitempty"`
+	// Optional. The name of the tool that was called. This field is not supported in Vertex
+	// AI.
+	ToolName string `json:"toolName,omitempty"`
+}
+
+// The output from a server-side `ToolCall` execution. This message contains the results
+// of a tool invocation that was initiated by a `ToolCall` from the model. The client
+// should pass this `ToolResponse` back to the API in a subsequent turn within a `Content`
+// message, along with the corresponding `ToolCall`.
+type ToolResponse struct {
+	// Optional. The identifier of the tool call this response is for.
+	ID string `json:"id,omitempty"`
+	// Optional. The type of tool that was called, matching the `tool_type` in the corresponding
+	// `ToolCall`.
+	ToolType ToolType `json:"toolType,omitempty"`
+	// Optional. The tool response.
+	Response map[string]any `json:"response,omitempty"`
 }
 
 // Information about a single recognized word.
@@ -1920,8 +1920,8 @@ type Part struct {
 	// a tool invocation that should be executed on the server. The client is expected to
 	// echo this message back to the API.
 	ToolCall *ToolCall `json:"toolCall,omitempty"`
-	// Optional. The output from a server-side ToolCall execution. This field is populated
-	// by the client with the results of executing the corresponding ToolCall.
+	// Optional. The output from a server-side `ToolCall` execution. This field is populated
+	// by the client with the results of executing the corresponding `ToolCall`.
 	ToolResponse *ToolResponse `json:"toolResponse,omitempty"`
 	// Custom metadata associated with the Part. Agents using genai.Part as content representation
 	// may need to keep track of the additional information. For example it can be name
@@ -2399,8 +2399,9 @@ type AuthConfig struct {
 type GoogleMapsPlaces struct {
 }
 
-// Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). This
-// data type is not supported in Gemini API.
+// Grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute). Also
+// enabled by default for Gemini 4 and later models when no grounding type is specified.
+// This data type is not supported in Gemini API.
 type GoogleMapsRouting struct {
 }
 
@@ -2411,6 +2412,8 @@ type GoogleMapsGroundingTypes struct {
 	// type when no `GroundingTypes` are specified.
 	Places *GoogleMapsPlaces `json:"places,omitempty"`
 	// Optional. Enables grounding with Google Maps Routing APIs (ComputeRoutes and SearchAlongRoute).
+	// Also enabled by default for Gemini 4 and later models when no `GroundingTypes` are
+	// specified.
 	Routing *GoogleMapsRouting `json:"routing,omitempty"`
 }
 
@@ -2425,7 +2428,9 @@ type GoogleMaps struct {
 	// the GroundingMetadata of the response.
 	EnableWidget *bool `json:"enableWidget,omitempty"`
 	// Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places`
-	// when unset. This field is not supported in Gemini API.
+	// when unset, and to `places` and `routing` for Gemini 4 and later models. When set,
+	// only the listed types are enabled; for example, setting only `places` disables routing.
+	// This field is not supported in Gemini API.
 	GroundingTypes *GoogleMapsGroundingTypes `json:"groundingTypes,omitempty"`
 }
 
@@ -3018,8 +3023,8 @@ type SpeakerVoiceConfig struct {
 
 // Configuration for a multi-speaker text-to-speech request.
 type MultiSpeakerVoiceConfig struct {
-	// Required. A list of configurations for the voices of the speakers. Exactly two speaker
-	// voice configurations must be provided.
+	// Required. A list of configurations for the voices of the speakers. Between two and
+	// ten speaker voice configurations must be provided.
 	SpeakerVoiceConfigs []*SpeakerVoiceConfig `json:"speakerVoiceConfigs,omitempty"`
 }
 
@@ -3176,7 +3181,6 @@ type ToolConfig struct {
 	FunctionCallingConfig *FunctionCallingConfig `json:"functionCallingConfig,omitempty"`
 	// Optional. If true, the API response will include the server-side tool calls and responses
 	// within the `Content` message. This allows clients to observe the server's tool interactions.
-	// This field is not supported in Vertex AI.
 	IncludeServerSideToolInvocations *bool `json:"includeServerSideToolInvocations,omitempty"`
 }
 
@@ -6538,6 +6542,29 @@ type VeoLoraTuningSpec struct {
 	VideoOrientation VideoOrientation `json:"videoOrientation,omitempty"`
 }
 
+// Hyperparameters for Omni LoRA tuning. This data type is not supported in Gemini API.
+type OmniHyperParameters struct {
+	// Optional. Adapter size for Omni LoRA tuning.
+	AdapterSize AdapterSize `json:"adapterSize,omitempty"`
+	// Optional. Number of complete passes the model makes over the entire training dataset
+	// during training.
+	EpochCount int64 `json:"epochCount,omitempty,string"`
+	// Optional. Multiplier for adjusting the default learning rate.
+	LearningRateMultiplier float64 `json:"learningRateMultiplier,omitempty"`
+	// Optional. The tuning task for Omni LoRA tuning.
+	TuningTask TuningTask `json:"tuningTask,omitempty"`
+}
+
+// Tuning Spec for Omni LoRA Model Tuning. This data type is not supported in Gemini
+// API.
+type OmniLoraTuningSpec struct {
+	// Optional. Hyperparameters for Omni LoRA tuning.
+	HyperParameters *OmniHyperParameters `json:"hyperParameters,omitempty"`
+	// Required. Cloud Storage path to the file containing training dataset for Omni LoRA
+	// tuning. The dataset must be formatted as a JSONL file.
+	TrainingDatasetURI string `json:"trainingDatasetUri,omitempty"`
+}
+
 // A tuning job.
 type TuningJob struct {
 	// Optional. Used to retain the full HTTP response.
@@ -6630,6 +6657,8 @@ type TuningJob struct {
 	DistillationSamplingSpec *DistillationSamplingSpec `json:"distillationSamplingSpec,omitempty"`
 	// Output only. The Cloud Storage metrics URI associated with this TuningJob.
 	GCSMetricsURI string `json:"gcsMetricsUri,omitempty"`
+	// Optional. Tuning Spec for Omni LoRA Tuning.
+	OmniLoraTuningSpec *OmniLoraTuningSpec `json:"omniLoraTuningSpec,omitempty"`
 }
 
 func (t *TuningJob) UnmarshalJSON(data []byte) error {

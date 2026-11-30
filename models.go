@@ -1133,90 +1133,6 @@ func functionCallingConfigToMldev(fromObject map[string]any, parentObject map[st
 	return toObject, nil
 }
 
-func functionResponsePartToVertex(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
-	toObject = make(map[string]any)
-
-	fromInlineData := InternalGetValueByPath(fromObject, []string{"inlineData"})
-	if fromInlineData != nil {
-		InternalSetValueByPath(toObject, []string{"inlineData"}, fromInlineData)
-	}
-
-	fromFileData := InternalGetValueByPath(fromObject, []string{"fileData"})
-	if fromFileData != nil {
-		InternalSetValueByPath(toObject, []string{"fileData"}, fromFileData)
-	}
-
-	if InternalGetValueByPath(fromObject, []string{"mediaProcessing"}) != nil {
-		return nil, fmt.Errorf("mediaProcessing parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
-	}
-
-	fromMediaResolution := InternalGetValueByPath(fromObject, []string{"mediaResolution"})
-	if fromMediaResolution != nil {
-		InternalSetValueByPath(toObject, []string{"mediaResolution"}, fromMediaResolution)
-	}
-
-	fromVideoMetadata := InternalGetValueByPath(fromObject, []string{"videoMetadata"})
-	if fromVideoMetadata != nil {
-		InternalSetValueByPath(toObject, []string{"videoMetadata"}, fromVideoMetadata)
-	}
-
-	fromDocumentMetadata := InternalGetValueByPath(fromObject, []string{"documentMetadata"})
-	if fromDocumentMetadata != nil {
-		InternalSetValueByPath(toObject, []string{"documentMetadata"}, fromDocumentMetadata)
-	}
-
-	fromSpreadsheetMetadata := InternalGetValueByPath(fromObject, []string{"spreadsheetMetadata"})
-	if fromSpreadsheetMetadata != nil {
-		InternalSetValueByPath(toObject, []string{"spreadsheetMetadata"}, fromSpreadsheetMetadata)
-	}
-
-	fromAudioMetadata := InternalGetValueByPath(fromObject, []string{"audioMetadata"})
-	if fromAudioMetadata != nil {
-		InternalSetValueByPath(toObject, []string{"audioMetadata"}, fromAudioMetadata)
-	}
-
-	return toObject, nil
-}
-
-func functionResponseToVertex(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
-	toObject = make(map[string]any)
-	if InternalGetValueByPath(fromObject, []string{"willContinue"}) != nil {
-		return nil, fmt.Errorf("willContinue parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
-	}
-
-	fromScheduling := InternalGetValueByPath(fromObject, []string{"scheduling"})
-	if fromScheduling != nil {
-		InternalSetValueByPath(toObject, []string{"scheduling"}, fromScheduling)
-	}
-
-	fromParts := InternalGetValueByPath(fromObject, []string{"parts"})
-	if fromParts != nil {
-		fromParts, err = InternalApplyConverterToSliceWithRoot(fromParts.([]any), functionResponsePartToVertex, rootObject)
-		if err != nil {
-			return nil, err
-		}
-
-		InternalSetValueByPath(toObject, []string{"parts"}, fromParts)
-	}
-
-	fromId := InternalGetValueByPath(fromObject, []string{"id"})
-	if fromId != nil {
-		InternalSetValueByPath(toObject, []string{"id"}, fromId)
-	}
-
-	fromName := InternalGetValueByPath(fromObject, []string{"name"})
-	if fromName != nil {
-		InternalSetValueByPath(toObject, []string{"name"}, fromName)
-	}
-
-	fromResponse := InternalGetValueByPath(fromObject, []string{"response"})
-	if fromResponse != nil {
-		InternalSetValueByPath(toObject, []string{"response"}, fromResponse)
-	}
-
-	return toObject, nil
-}
-
 func generateContentConfigToMldev(ac *InternalAPIClient, fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
 	toObject = make(map[string]any)
 
@@ -1588,11 +1504,6 @@ func generateContentConfigToVertex(ac *InternalAPIClient, fromObject map[string]
 
 	fromToolConfig := InternalGetValueByPath(fromObject, []string{"toolConfig"})
 	if fromToolConfig != nil {
-		fromToolConfig, err = toolConfigToVertex(fromToolConfig.(map[string]any), toObject, rootObject)
-		if err != nil {
-			return nil, err
-		}
-
 		InternalSetValueByPath(parentObject, []string{"toolConfig"}, fromToolConfig)
 	}
 
@@ -3182,11 +3093,6 @@ func partToVertex(fromObject map[string]any, parentObject map[string]any, rootOb
 
 	fromFunctionResponse := InternalGetValueByPath(fromObject, []string{"functionResponse"})
 	if fromFunctionResponse != nil {
-		fromFunctionResponse, err = functionResponseToVertex(fromFunctionResponse.(map[string]any), toObject, rootObject)
-		if err != nil {
-			return nil, err
-		}
-
 		InternalSetValueByPath(toObject, []string{"functionResponse"}, fromFunctionResponse)
 	}
 
@@ -3215,12 +3121,24 @@ func partToVertex(fromObject map[string]any, parentObject map[string]any, rootOb
 		InternalSetValueByPath(toObject, []string{"videoMetadata"}, fromVideoMetadata)
 	}
 
-	if InternalGetValueByPath(fromObject, []string{"toolCall"}) != nil {
-		return nil, fmt.Errorf("toolCall parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
+	fromToolCall := InternalGetValueByPath(fromObject, []string{"toolCall"})
+	if fromToolCall != nil {
+		fromToolCall, err = toolCallToVertex(fromToolCall.(map[string]any), toObject, rootObject)
+		if err != nil {
+			return nil, err
+		}
+
+		InternalSetValueByPath(toObject, []string{"toolCall"}, fromToolCall)
 	}
 
-	if InternalGetValueByPath(fromObject, []string{"toolResponse"}) != nil {
-		return nil, fmt.Errorf("toolResponse parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
+	fromToolResponse := InternalGetValueByPath(fromObject, []string{"toolResponse"})
+	if fromToolResponse != nil {
+		fromToolResponse, err = toolResponseToVertex(fromToolResponse.(map[string]any), toObject, rootObject)
+		if err != nil {
+			return nil, err
+		}
+
+		InternalSetValueByPath(toObject, []string{"toolResponse"}, fromToolResponse)
 	}
 
 	if InternalGetValueByPath(fromObject, []string{"partMetadata"}) != nil {
@@ -3726,6 +3644,31 @@ func speechConfigToVertex(fromObject map[string]any, parentObject map[string]any
 	return toObject, nil
 }
 
+func toolCallToVertex(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
+	toObject = make(map[string]any)
+
+	fromId := InternalGetValueByPath(fromObject, []string{"id"})
+	if fromId != nil {
+		InternalSetValueByPath(toObject, []string{"id"}, fromId)
+	}
+
+	fromToolType := InternalGetValueByPath(fromObject, []string{"toolType"})
+	if fromToolType != nil {
+		InternalSetValueByPath(toObject, []string{"toolType"}, fromToolType)
+	}
+
+	fromArgs := InternalGetValueByPath(fromObject, []string{"args"})
+	if fromArgs != nil {
+		InternalSetValueByPath(toObject, []string{"args"}, fromArgs)
+	}
+
+	if InternalGetValueByPath(fromObject, []string{"toolName"}) != nil {
+		return nil, fmt.Errorf("toolName parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
+	}
+
+	return toObject, nil
+}
+
 func toolConfigToMldev(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
 	toObject = make(map[string]any)
 
@@ -3752,21 +3695,22 @@ func toolConfigToMldev(fromObject map[string]any, parentObject map[string]any, r
 	return toObject, nil
 }
 
-func toolConfigToVertex(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
+func toolResponseToVertex(fromObject map[string]any, parentObject map[string]any, rootObject map[string]any) (toObject map[string]any, err error) {
 	toObject = make(map[string]any)
 
-	fromRetrievalConfig := InternalGetValueByPath(fromObject, []string{"retrievalConfig"})
-	if fromRetrievalConfig != nil {
-		InternalSetValueByPath(toObject, []string{"retrievalConfig"}, fromRetrievalConfig)
+	fromId := InternalGetValueByPath(fromObject, []string{"id"})
+	if fromId != nil {
+		InternalSetValueByPath(toObject, []string{"id"}, fromId)
 	}
 
-	fromFunctionCallingConfig := InternalGetValueByPath(fromObject, []string{"functionCallingConfig"})
-	if fromFunctionCallingConfig != nil {
-		InternalSetValueByPath(toObject, []string{"functionCallingConfig"}, fromFunctionCallingConfig)
+	fromToolType := InternalGetValueByPath(fromObject, []string{"toolType"})
+	if fromToolType != nil {
+		InternalSetValueByPath(toObject, []string{"toolType"}, fromToolType)
 	}
 
-	if InternalGetValueByPath(fromObject, []string{"includeServerSideToolInvocations"}) != nil {
-		return nil, fmt.Errorf("includeServerSideToolInvocations parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
+	fromResponse := InternalGetValueByPath(fromObject, []string{"response"})
+	if fromResponse != nil {
+		InternalSetValueByPath(toObject, []string{"response"}, fromResponse)
 	}
 
 	return toObject, nil

@@ -26,4 +26,5 @@ func initHooks(h *Hooks) {
 	_ = h.registerAfterErrorHook
 
 	h.registerBeforeRequestHook(&GoogleGenAIAuthHook{})
+	h.registerBeforeRequestHook(&ExperimentalWarningHook{})
 }

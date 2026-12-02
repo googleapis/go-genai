@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.80.0](https://github.com/googleapis/go-genai/compare/v1.79.1...v1.80.0) (2026-12-02)
+
+
+### Features
+
+* Add `stream_function_call_arguments` to `GenerationConfig` ([784adac](https://github.com/googleapis/go-genai/commit/784adaccaa5aa40fa04a36f20fc1d7e19509b63b))
+* Add `SystemInputStep` to the Interactions API ([26a567f](https://github.com/googleapis/go-genai/commit/26a567f3f5d08d99a8cb26f2c0808fdd7ea2114b))
+* Add `text_normalization` to `SpeechConfig` (Gemini API). ([3454baa](https://github.com/googleapis/go-genai/commit/3454baa68563b7ca1e4ada9e84d379d972fd3899))
+* add Agent Templates (`client.agents.templates`) and `agents.update` to the GenAI SDKs ([56814c3](https://github.com/googleapis/go-genai/commit/56814c309c54ed000a02f6530a35cc2e3b28c300))
+* **environments:** expose CreateEnvironmentRequest.env on the Gemini platform ([17f794c](https://github.com/googleapis/go-genai/commit/17f794c7a222f7d5756a1f4023d810b172e8f345))
+* support server-side tool invocations on the Gemini platform ([449e056](https://github.com/googleapis/go-genai/commit/449e056abfa2361bf8cab21336ddda51142f2293))
+
+
+### Bug Fixes
+
+* guard nil first candidate in GenerateContentStream continuation bookkeeping ([3a2886e](https://github.com/googleapis/go-genai/commit/3a2886e8d7718d775f2d1a2d69c7a6d347f191aa)), refs [#1049](https://github.com/googleapis/go-genai/issues/1049)
+* Let Close() interrupt a Next() blocked on an Interactions continuation hop ([512bd74](https://github.com/googleapis/go-genai/commit/512bd743e37582b44773bd00cc8320547330401b)), refs [#1047](https://github.com/googleapis/go-genai/issues/1047)
+* send empty text on thought-signature-only Parts ([a32c6c6](https://github.com/googleapis/go-genai/commit/a32c6c68c36aaebbd26e78e231a6d49be8b7b82d)), refs [#931](https://github.com/googleapis/go-genai/issues/931)
+
 ## [1.79.1](https://github.com/googleapis/go-genai/compare/v1.79.0...v1.79.1) (2026-11-18)
 
 

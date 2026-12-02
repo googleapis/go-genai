@@ -286,6 +286,9 @@ type GenerationConfig struct {
 	SpeechConfig *SpeechConfigUnion `json:"speech_config,omitzero"`
 	// A list of character sequences that will stop output interaction.
 	StopSequences []string `json:"stop_sequences,omitzero"`
+	// When true, the arguments of a single function call stream out in multiple
+	// `arguments_delta` pieces. Independent of the tool choice mode.
+	StreamFunctionCallArguments *bool `json:"stream_function_call_arguments,omitzero"`
 	// Controls the randomness of the output.
 	//
 	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
@@ -348,6 +351,13 @@ func (g *GenerationConfig) GetStopSequences() []string {
 		return nil
 	}
 	return g.StopSequences
+}
+
+func (g *GenerationConfig) GetStreamFunctionCallArguments() *bool {
+	if g == nil {
+		return nil
+	}
+	return g.StreamFunctionCallArguments
 }
 
 func (g *GenerationConfig) GetTemperature() *float32 {

@@ -39,9 +39,10 @@ type ListAgentsRequest struct {
 	APIVersion *string `pathParam:"style=simple,explode=false,name=api_version"`
 	PageSize   *int    `queryParam:"style=form,explode=true,name=page_size"`
 	PageToken  *string `queryParam:"style=form,explode=true,name=page_token"`
-	// Required. The parent resource to list agents from.
-	// Format: `projects/{project}/locations/{location}`
-	Parent *string `queryParam:"style=form,explode=true,name=parent"`
+	// Optional. Restricts results to agents instantiated from this template.
+	// "{id}" matches any version, "{id}@v{version}" matches agents pinned to a
+	// version, and "{id}@latest" matches agents that follow the latest version.
+	Template *string `queryParam:"style=form,explode=true,name=template"`
 }
 
 func (l *ListAgentsRequest) GetAPIVersion() *string {
@@ -65,11 +66,11 @@ func (l *ListAgentsRequest) GetPageToken() *string {
 	return l.PageToken
 }
 
-func (l *ListAgentsRequest) GetParent() *string {
+func (l *ListAgentsRequest) GetTemplate() *string {
 	if l == nil {
 		return nil
 	}
-	return l.Parent
+	return l.Template
 }
 
 type ListAgentsResponse struct {

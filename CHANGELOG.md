@@ -9,16 +9,13 @@
 * Add `SystemInputStep` to the Interactions API ([26a567f](https://github.com/googleapis/go-genai/commit/26a567f3f5d08d99a8cb26f2c0808fdd7ea2114b))
 * Add `text_normalization` to `SpeechConfig` (Gemini API). ([3454baa](https://github.com/googleapis/go-genai/commit/3454baa68563b7ca1e4ada9e84d379d972fd3899))
 * add Agent Templates (`client.agents.templates`) and `agents.update` to the GenAI SDKs ([56814c3](https://github.com/googleapis/go-genai/commit/56814c309c54ed000a02f6530a35cc2e3b28c300))
-* **environments:** expose CreateEnvironmentRequest.env on the gemini platform ([17f794c](https://github.com/googleapis/go-genai/commit/17f794c7a222f7d5756a1f4023d810b172e8f345))
-* support server-side tool invocations on Gemini Enterprise API ([449e056](https://github.com/googleapis/go-genai/commit/449e056abfa2361bf8cab21336ddda51142f2293))
+* **environments:** expose CreateEnvironmentRequest.env on the Gemini platform ([17f794c](https://github.com/googleapis/go-genai/commit/17f794c7a222f7d5756a1f4023d810b172e8f345))
+* support server-side tool invocations on the Gemini platform ([449e056](https://github.com/googleapis/go-genai/commit/449e056abfa2361bf8cab21336ddda51142f2293))
 
 
 ### Bug Fixes
 
-* **ci:** wait before downloading apidiff baseline artifact ([8d18d31](https://github.com/googleapis/go-genai/commit/8d18d317bcafcc562eb0d803fd7e029c88aa5866))
 * guard nil first candidate in GenerateContentStream continuation bookkeeping ([3a2886e](https://github.com/googleapis/go-genai/commit/3a2886e8d7718d775f2d1a2d69c7a6d347f191aa)), refs [#1049](https://github.com/googleapis/go-genai/issues/1049)
-* keep an empty FunctionCall.Args map on JSON round trip ([1e97e56](https://github.com/googleapis/go-genai/commit/1e97e56338265c03c4f6b4b8d8e11f2e4a576ff6)), refs [#920](https://github.com/googleapis/go-genai/issues/920)
-* keep an empty FunctionCall.Args map on JSON round trip ([1636e7e](https://github.com/googleapis/go-genai/commit/1636e7e9675154c72689f049bbf12c8f56575da8)), refs [#920](https://github.com/googleapis/go-genai/issues/920)
 * Let Close() interrupt a Next() blocked on an Interactions continuation hop ([512bd74](https://github.com/googleapis/go-genai/commit/512bd743e37582b44773bd00cc8320547330401b)), refs [#1047](https://github.com/googleapis/go-genai/issues/1047)
 * send empty text on thought-signature-only Parts ([a32c6c6](https://github.com/googleapis/go-genai/commit/a32c6c68c36aaebbd26e78e231a6d49be8b7b82d)), refs [#931](https://github.com/googleapis/go-genai/issues/931)
 

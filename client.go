@@ -87,7 +87,7 @@ const (
 	BackendGeminiAPI
 	// BackendVertexAI is the Vertex AI backend.
 	BackendVertexAI
-	// BackendEnterprise is the Gemini Enterprise Agent Platform backend.
+	// BackendEnterprise is the Gemini platform backend.
 	BackendEnterprise
 )
 

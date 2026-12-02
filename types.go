@@ -1042,7 +1042,7 @@ const (
 	FeatureSelectionPreferencePrioritizeCost    FeatureSelectionPreference = "PRIORITIZE_COST"
 )
 
-// Enum representing the Gemini Enterprise Agent Platform embedding API to use.
+// Enum representing the Gemini platform embedding API to use.
 type EmbeddingAPIType string
 
 const (
@@ -1339,7 +1339,7 @@ const (
 type StartSensitivity string
 
 const (
-	// The default is START_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and START_SENSITIVITY_HIGH
+	// The default is START_SENSITIVITY_LOW for Gemini platform and START_SENSITIVITY_HIGH
 	// for Gemini Live.
 	StartSensitivityUnspecified StartSensitivity = "START_SENSITIVITY_UNSPECIFIED"
 	// Automatic detection will detect the start of speech more often.
@@ -1352,8 +1352,8 @@ const (
 type EndSensitivity string
 
 const (
-	// The default is END_SENSITIVITY_LOW for Gemini Enterprise Agent Platform and END_SENSITIVITY_HIGH
-	// for Gemini Live.
+	// The default is END_SENSITIVITY_LOW for Gemini platform and END_SENSITIVITY_HIGH for
+	// Gemini Live.
 	EndSensitivityUnspecified EndSensitivity = "END_SENSITIVITY_UNSPECIFIED"
 	// Automatic detection ends speech more often.
 	EndSensitivityHigh EndSensitivity = "END_SENSITIVITY_HIGH"
@@ -2188,14 +2188,14 @@ type HTTPRetryOptions struct {
 type HTTPOptions struct {
 	// Optional. BaseURL specifies the base URL for the API endpoint. If empty, defaults
 	// to "https://generativelanguage.googleapis.com/" for the Gemini API backend, and location-specific
-	// Gemini Enterprise Agent Platform endpoint (e.g., "https://us-central1-aiplatform.googleapis.com/
+	// Gemini platform endpoint (e.g., "https://us-central1-aiplatform.googleapis.com/
 	BaseURL string `json:"baseUrl,omitempty"`
 	// Optional. BaseURL specifies the base URL for the API endpoint. If empty, defaults
 	// to "https://generativelanguage.googleapis.com/" for the Gemini API backend, and location-specific
-	// Gemini Enterprise Agent Platform endpoint (e.g., "https://us-central1-aiplatform.googleapis.com/
+	// Gemini platform endpoint (e.g., "https://us-central1-aiplatform.googleapis.com/
 	BaseURLResourceScope ResourceScope `json:"baseUrlResourceScope,omitempty"`
 	// Optional. APIVersion specifies the version of the API to use. If empty, defaults
-	// to "v1" for Gemini API and "v1beta1" for Gemini Enterprise Agent Platform.
+	// to "v1" for Gemini API and "v1beta1" for Gemini platform.
 	APIVersion string `json:"apiVersion,omitempty"`
 	// Optional. Additional HTTP headers to be sent with the request.
 	Headers http.Header `json:"headers,omitempty"`
@@ -2203,7 +2203,7 @@ type HTTPOptions struct {
 	Timeout *time.Duration `json:"timeout,omitempty"`
 	// Optional. Extra parameters to add to the request body.
 	// The structure must match the backend API's request structure.
-	//   - Gemini Enterprise Agent Platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
+	//   - Gemini platform backend API docs: https://cloud.google.com/vertex-ai/docs/reference/rest
 	//   - GeminiAPI backend API docs: https://aistudio.google.com/api-reference
 	ExtraBody map[string]any `json:"extraBody,omitempty"`
 	// Optional. A function that allows for request body customization.
@@ -3364,7 +3364,7 @@ type GenerateContentConfig struct {
 	// Optional. The image generation configuration.
 	ImageConfig *ImageConfig `json:"imageConfig,omitempty"`
 	// Optional. Enables enhanced civic answers. It may not be available for all
-	// models. This field is not supported in Gemini Enterprise Agent Platform.
+	// models. This field is not supported in Gemini platform.
 	EnableEnhancedCivicAnswers *bool `json:"enableEnhancedCivicAnswers,omitempty"`
 	// Optional. Settings for prompt and response sanitization using the Model Armor
 	// service. If supplied, safety_settings must not be supplied.
@@ -3387,7 +3387,7 @@ type GenerateContentConfig struct {
 	GenerationOutputConfig *GenerationOutputConfig `json:"generationOutputConfig,omitempty"`
 	// Optional. Configures the logging behavior for a given request. If set, it
 	// takes precedence over the project-level logging config. This field is not
-	// supported in Gemini Enterprise Agent Platform.
+	// supported in Gemini platform.
 	Store *bool `json:"store,omitempty"`
 }
 
@@ -4272,17 +4272,16 @@ type EmbedContentConfig struct {
 	// Supported by newer models since 2024 only. You cannot set this value if
 	// using the earlier model (`models/embedding-001`).
 	OutputDimensionality *int32 `json:"outputDimensionality,omitempty"`
-	// Gemini Enterprise Agent Platform only. The MIME type of the input.
+	// Gemini platform only. The MIME type of the input.
 	MIMEType string `json:"mimeType,omitempty"`
-	// Gemini Enterprise Agent Platform only. Whether to silently truncate inputs longer
-	// than
+	// Gemini platform only. Whether to silently truncate inputs longer than
 	// the max sequence length. If this option is set to false, oversized inputs
 	// will lead to an INVALID_ARGUMENT error, similar to other text APIs.
 	AutoTruncate bool `json:"autoTruncate,omitempty"`
-	// Gemini Enterprise Agent Platform only. Whether to enable OCR for document content.
+	// Gemini platform only. Whether to enable OCR for document content.
 	// Only applicable to Gemini Embedding 2 models.
 	DocumentOcr *bool `json:"documentOcr,omitempty"`
-	// Gemini Enterprise Agent Platform only. Whether to extract audio from video content.
+	// Gemini platform only. Whether to extract audio from video content.
 	// Only applicable to Gemini Embedding 2 models.
 	AudioTrackExtraction *bool `json:"audioTrackExtraction,omitempty"`
 	// Optional. Used to override HTTP request options.
@@ -4291,13 +4290,13 @@ type EmbedContentConfig struct {
 
 // Statistics of the input text associated with the result of content embedding.
 type ContentEmbeddingStatistics struct {
-	// Gemini Enterprise Agent Platform only. If the input text was truncated due to having
+	// Gemini platform only. If the input text was truncated due to having
 	// a length longer than the allowed maximum input.
 	Truncated bool `json:"truncated,omitempty"`
-	// Gemini Enterprise Agent Platform only. Number of tokens of the input text.
+	// Gemini platform only. Number of tokens of the input text.
 	TokenCount float32 `json:"tokenCount,omitempty"`
-	// Optional. Gemini Enterprise Agent Platform only. List of modalities and their token
-	// count for the input content.
+	// Optional. Gemini platform only. List of modalities and their token count for the
+	// input content.
 	TokensDetails []*ModalityTokenCount `json:"tokensDetails,omitempty"`
 }
 
@@ -4305,15 +4304,14 @@ type ContentEmbeddingStatistics struct {
 type ContentEmbedding struct {
 	// A list of floats representing an embedding.
 	Values []float32 `json:"values,omitempty"`
-	// Gemini Enterprise Agent Platform only. Statistics of the input text associated with
-	// this
+	// Gemini platform only. Statistics of the input text associated with this
 	// embedding.
 	Statistics *ContentEmbeddingStatistics `json:"statistics,omitempty"`
 }
 
-// Request-level metadata for the Gemini Enterprise Agent Platform Embed Content API.
+// Request-level metadata for the Gemini platform Embed Content API.
 type EmbedContentMetadata struct {
-	// Gemini Enterprise Agent Platform only. The total number of billable characters included
+	// Gemini platform only. The total number of billable characters included
 	// in the request.
 	BillableCharacterCount int32 `json:"billableCharacterCount,omitempty"`
 }
@@ -4361,7 +4359,7 @@ type EmbedContentResponse struct {
 	// The embeddings for each request, in the same order as provided in
 	// the batch request.
 	Embeddings []*ContentEmbedding `json:"embeddings,omitempty"`
-	// Gemini Enterprise Agent Platform only. Metadata about the request.
+	// Gemini platform only. Metadata about the request.
 	Metadata *EmbedContentMetadata `json:"metadata,omitempty"`
 	// Whether the input content was truncated before generating the embedding. This field
 	// is not supported in Gemini API.
@@ -4371,7 +4369,7 @@ type EmbedContentResponse struct {
 }
 
 // The configuration for generating images. You can find API default values and more
-// details at Gemini Enterprise Agent Platform: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/imagen-api.
+// details at Gemini platform: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/imagen-api.
 // GeminiAPI: https://ai.google.dev/gemini-api/docs/imagen#imagen-model
 type GenerateImagesConfig struct {
 	// Optional. Used to override HTTP request options.
@@ -5383,8 +5381,7 @@ type WebhookConfig struct {
 	UserMetadata map[string]any `json:"userMetadata,omitempty"`
 }
 
-// You can find API default values and more details at Gemini Enterprise Agent Platform:
-// https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/veo-video-generation.
+// You can find API default values and more details at Gemini platform: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/veo-video-generation.
 type GenerateVideosConfig struct {
 	// Optional. Used to override HTTP request options.
 	HTTPOptions *HTTPOptions `json:"httpOptions,omitempty"`
@@ -6778,8 +6775,8 @@ type TuningExample struct {
 type TuningDataset struct {
 	// Optional. GCS URI of the file containing training dataset in JSONL format.
 	GCSURI string `json:"gcsUri,omitempty"`
-	// Optional. The resource name of the Gemini Enterprise Agent Platform (previously known
-	// as Vertex AI) Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.
+	// Optional. The resource name of the Gemini platform (previously known as Vertex AI)
+	// Multimodal Dataset that is used as training dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.
 	VertexDatasetResource string `json:"vertexDatasetResource,omitempty"`
 	// Optional. Inline examples with simple input/output text.
 	Examples []*TuningExample `json:"examples,omitempty"`
@@ -6788,8 +6785,8 @@ type TuningDataset struct {
 type TuningValidationDataset struct {
 	// Optional. GCS URI of the file containing validation dataset in JSONL format.
 	GCSURI string `json:"gcsUri,omitempty"`
-	// Optional. The resource name of the Gemini Enterprise Agent Platform (previously known
-	// as Vertex AI) Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.
+	// Optional. The resource name of the Gemini platform (previously known as Vertex AI)
+	// Multimodal Dataset that is used as validation dataset. Example: 'projects/my-project-id-or-number/locations/my-location/datasets/my-dataset-id'.
 	VertexDatasetResource string `json:"vertexDatasetResource,omitempty"`
 }
 
@@ -6825,10 +6822,10 @@ type CreateTuningJobConfig struct {
 	// Optional. Tuning mode for tuning.
 	TuningMode TuningMode `json:"tuningMode,omitempty"`
 	// Optional. Custom base model for tuning. This is only supported for OSS models in
-	// Gemini Enterprise Agent Platform.
+	// Gemini platform.
 	CustomBaseModel string `json:"customBaseModel,omitempty"`
 	// Optional. The batch size hyperparameter for tuning. This is only supported for OSS
-	// models in Gemini Enterprise Agent Platform.
+	// models in Gemini platform.
 	BatchSize *int32 `json:"batchSize,omitempty"`
 	// Optional. The learning rate for tuning. OSS models only. Mutually exclusive with
 	// learning_rate_multiplier.
@@ -8016,20 +8013,18 @@ type BatchJob struct {
 	// Output only. Time when the Job for the first time entered the `JOB_STATE_RUNNING`
 	// state.
 	StartTime time.Time `json:"startTime,omitempty"`
-	// The time when the BatchJob was completed. This field is for Gemini Enterprise Agent
-	// Platform only.
+	// The time when the BatchJob was completed. This field is for Gemini platform only.
 	EndTime time.Time `json:"endTime,omitempty"`
 	// The time when the BatchJob was last updated.
 	UpdateTime time.Time `json:"updateTime,omitempty"`
 	// The name of the model that produces the predictions via the BatchJob.
 	Model string `json:"model,omitempty"`
-	// Configuration for the input data. This field is for Gemini Enterprise Agent Platform
-	// only.
+	// Configuration for the input data. This field is for Gemini platform only.
 	Src *BatchJobSource `json:"src,omitempty"`
 	// Configuration for the output data.
 	Dest *BatchJobDestination `json:"dest,omitempty"`
 	// Statistics on completed and failed prediction instances. This field is for Gemini
-	// Enterprise Agent Platform only.
+	// platform only.
 	CompletionStats *CompletionStats `json:"completionStats,omitempty"`
 	// Information further describing the output of this job. Output only.
 	OutputInfo *BatchJobOutputInfo `json:"outputInfo,omitempty"`
@@ -9058,7 +9053,7 @@ type LiveConnectConfig struct {
 	// Optional. Config for translation.
 	TranslationConfig *TranslationConfig `json:"translationConfig,omitempty"`
 	// Optional. Labels with user-defined metadata for the session. In Gemini
-	// Enterprise Agent Platform, they are used for billing and reporting.
+	// platform, they are used for billing and reporting.
 	Labels map[string]string `json:"labels,omitempty"`
 }
 

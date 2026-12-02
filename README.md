@@ -6,7 +6,7 @@
 The Google Gen AI Go SDK provides an interface for developers to integrate
 Google's generative models into their Go applications. It supports the
 [Gemini Developer API](https://aistudio.google.com/docs) and
-[Gemini Enterprise Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform)
+[Gemini platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform)
 APIs.
 
 > [!NOTE]
@@ -59,7 +59,7 @@ client, err := genai.NewClient(ctx, &genai.ClientConfig{
 })
 ```
 
-### Gemini Enterprise Agent Platform Client:
+### Gemini platform Client:
 ```go
 client, err := genai.NewClient(ctx, &genai.ClientConfig{
 	Project:  project,
@@ -72,7 +72,7 @@ client, err := genai.NewClient(ctx, &genai.ClientConfig{
 
 You can create a client by configuring the necessary environment variables.
 Configuration setup instructions depends on whether you're using the Gemini
-Developer API or the Gemini API in Gemini Enterprise Agent Platform.
+Developer API or the Gemini API in Gemini platform.
 
 **Gemini Developer API:** Set `GOOGLE_API_KEY` as shown below:
 
@@ -80,7 +80,7 @@ Developer API or the Gemini API in Gemini Enterprise Agent Platform.
 export GOOGLE_API_KEY='your-api-key'
 ```
 
-**Gemini API on Gemini Enterprise Agent Platform:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
+**Gemini API on Gemini platform:** Set `GOOGLE_GENAI_USE_ENTERPRISE`,
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION`, as shown below:
 
 ```bash

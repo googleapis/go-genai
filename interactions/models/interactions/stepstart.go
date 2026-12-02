@@ -135,6 +135,10 @@ func (s *StepStart) GetStepRetrievalResult() *RetrievalResultStep {
 	return s.GetStep().RetrievalResultStep
 }
 
+func (s *StepStart) GetStepSystemInput() *SystemInputStep {
+	return s.GetStep().SystemInputStep
+}
+
 func (s *StepStart) GetStepThought() *ThoughtStep {
 	return s.GetStep().ThoughtStep
 }

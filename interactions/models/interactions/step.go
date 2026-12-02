@@ -44,6 +44,7 @@ const (
 	StepTypeProcessingResult    StepType = "processing_result"
 	StepTypeRetrievalCall       StepType = "retrieval_call"
 	StepTypeRetrievalResult     StepType = "retrieval_result"
+	StepTypeSystemInput         StepType = "system_input"
 	StepTypeThought             StepType = "thought"
 	StepTypeToolSearchCall      StepType = "tool_search_call"
 	StepTypeToolSearchResult    StepType = "tool_search_result"
@@ -72,6 +73,7 @@ type Step struct {
 	ProcessingResultStep    *ProcessingResultStep    `queryParam:"inline" union:"member"`
 	RetrievalCallStep       *RetrievalCallStep       `queryParam:"inline" union:"member"`
 	RetrievalResultStep     *RetrievalResultStep     `queryParam:"inline" union:"member"`
+	SystemInputStep         *SystemInputStep         `queryParam:"inline" union:"member"`
 	ThoughtStep             *ThoughtStep             `queryParam:"inline" union:"member"`
 	ToolSearchCallStep      *ToolSearchCallStep      `queryParam:"inline" union:"member"`
 	ToolSearchResultStep    *ToolSearchResultStep    `queryParam:"inline" union:"member"`
@@ -84,7 +86,7 @@ type Step struct {
 }
 
 type StepMember interface {
-	CodeExecutionCallStep | CodeExecutionResultStep | FileSearchCallStep | FileSearchResultStep | FunctionCallStep | FunctionResultStep | GoogleMapsCallStep | GoogleMapsResultStep | GoogleSearchCallStep | GoogleSearchResultStep | MCPServerToolCallStep | MCPServerToolResultStep | ModelOutputStep | ProcessingCallStep | ProcessingResultStep | RetrievalCallStep | RetrievalResultStep | ThoughtStep | ToolSearchCallStep | ToolSearchResultStep | URLContextCallStep | URLContextResultStep | UserInputStep
+	CodeExecutionCallStep | CodeExecutionResultStep | FileSearchCallStep | FileSearchResultStep | FunctionCallStep | FunctionResultStep | GoogleMapsCallStep | GoogleMapsResultStep | GoogleSearchCallStep | GoogleSearchResultStep | MCPServerToolCallStep | MCPServerToolResultStep | ModelOutputStep | ProcessingCallStep | ProcessingResultStep | RetrievalCallStep | RetrievalResultStep | SystemInputStep | ThoughtStep | ToolSearchCallStep | ToolSearchResultStep | URLContextCallStep | URLContextResultStep | UserInputStep
 }
 
 func NewStep[T StepMember](val T) Step {
@@ -190,6 +192,12 @@ func NewStep[T StepMember](val T) Step {
 		return Step{
 			RetrievalResultStep: &v,
 			Type:                typ,
+		}
+	case SystemInputStep:
+		typ := StepTypeSystemInput
+		return Step{
+			SystemInputStep: &v,
+			Type:            typ,
 		}
 	case ThoughtStep:
 		typ := StepTypeThought
@@ -428,6 +436,15 @@ func (u *Step) UnmarshalJSON(data []byte) (err error) {
 		u.RetrievalResultStep = retrievalResultStep
 		u.Type = StepTypeRetrievalResult
 		return nil
+	case "system_input":
+		systemInputStep := new(SystemInputStep)
+		if err := utils.UnmarshalJSON(data, &systemInputStep, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Type == system_input) type SystemInputStep within Step: %w", string(data), err)
+		}
+
+		u.SystemInputStep = systemInputStep
+		u.Type = StepTypeSystemInput
+		return nil
 	case "thought":
 		thoughtStep := new(ThoughtStep)
 		if err := utils.UnmarshalJSON(data, &thoughtStep, "", true, nil); err != nil {
@@ -557,6 +574,10 @@ func (u Step) MarshalJSON() ([]byte, error) {
 
 	if u.RetrievalResultStep != nil {
 		return utils.MarshalJSON(u.RetrievalResultStep, "", true)
+	}
+
+	if u.SystemInputStep != nil {
+		return utils.MarshalJSON(u.SystemInputStep, "", true)
 	}
 
 	if u.ThoughtStep != nil {

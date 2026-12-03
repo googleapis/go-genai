@@ -30,6 +30,17 @@ func (e ResponseModality) ToPointer() *ResponseModality {
 	return &e
 }
 
+// ResponseModalityValues returns every known ResponseModality value in schema order.
+func ResponseModalityValues() []ResponseModality {
+	return []ResponseModality{
+		ResponseModalityText,
+		ResponseModalityImage,
+		ResponseModalityAudio,
+		ResponseModalityVideo,
+		ResponseModalityDocument,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ResponseModality) IsExact() bool {
 	if e != nil {

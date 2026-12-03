@@ -31,6 +31,14 @@ func (e PageProcessingOptionsContentLayer) ToPointer() *PageProcessingOptionsCon
 	return &e
 }
 
+// PageProcessingOptionsContentLayerValues returns every known PageProcessingOptionsContentLayer value in schema order.
+func PageProcessingOptionsContentLayerValues() []PageProcessingOptionsContentLayer {
+	return []PageProcessingOptionsContentLayer{
+		PageProcessingOptionsContentLayerPageImage,
+		PageProcessingOptionsContentLayerPageText,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *PageProcessingOptionsContentLayer) IsExact() bool {
 	if e != nil {

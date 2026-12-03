@@ -33,6 +33,15 @@ func (e TextNormalization) ToPointer() *TextNormalization {
 	return &e
 }
 
+// TextNormalizationValues returns every known TextNormalization value in schema order.
+func TextNormalizationValues() []TextNormalization {
+	return []TextNormalization{
+		TextNormalizationAuto,
+		TextNormalizationEnabled,
+		TextNormalizationDisabled,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *TextNormalization) IsExact() bool {
 	if e != nil {

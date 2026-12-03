@@ -27,6 +27,14 @@ func (e ThinkingSummaries) ToPointer() *ThinkingSummaries {
 	return &e
 }
 
+// ThinkingSummariesValues returns every known ThinkingSummaries value in schema order.
+func ThinkingSummariesValues() []ThinkingSummaries {
+	return []ThinkingSummaries{
+		ThinkingSummariesAuto,
+		ThinkingSummariesNone,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ThinkingSummaries) IsExact() bool {
 	if e != nil {

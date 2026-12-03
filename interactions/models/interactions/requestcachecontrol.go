@@ -32,6 +32,13 @@ func (e RequestCacheControlMode) ToPointer() *RequestCacheControlMode {
 	return &e
 }
 
+// RequestCacheControlModeValues returns every known RequestCacheControlMode value in schema order.
+func RequestCacheControlModeValues() []RequestCacheControlMode {
+	return []RequestCacheControlMode{
+		RequestCacheControlModeOff,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *RequestCacheControlMode) IsExact() bool {
 	if e != nil {

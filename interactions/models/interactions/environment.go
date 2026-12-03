@@ -157,6 +157,13 @@ func (e NetworkEnum) ToPointer() *NetworkEnum {
 	return &e
 }
 
+// NetworkEnumValues returns every known NetworkEnum value in schema order.
+func NetworkEnumValues() []NetworkEnum {
+	return []NetworkEnum{
+		NetworkEnumDisabled,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *NetworkEnum) IsExact() bool {
 	if e != nil {

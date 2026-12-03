@@ -39,6 +39,22 @@ func (e VideoDeltaMimeType) ToPointer() *VideoDeltaMimeType {
 	return &e
 }
 
+// VideoDeltaMimeTypeValues returns every known VideoDeltaMimeType value in schema order.
+func VideoDeltaMimeTypeValues() []VideoDeltaMimeType {
+	return []VideoDeltaMimeType{
+		VideoDeltaMimeTypeVideoMp4,
+		VideoDeltaMimeTypeVideoMpeg,
+		VideoDeltaMimeTypeVideoMpg,
+		VideoDeltaMimeTypeVideoMov,
+		VideoDeltaMimeTypeVideoAvi,
+		VideoDeltaMimeTypeVideoXFlv,
+		VideoDeltaMimeTypeVideoWebm,
+		VideoDeltaMimeTypeVideoWmv,
+		VideoDeltaMimeTypeVideo3gpp,
+		VideoDeltaMimeTypeVideoJpeg2000,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *VideoDeltaMimeType) IsExact() bool {
 	if e != nil {

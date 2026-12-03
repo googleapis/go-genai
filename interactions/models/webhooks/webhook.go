@@ -35,6 +35,15 @@ func (e WebhookState) ToPointer() *WebhookState {
 	return &e
 }
 
+// WebhookStateValues returns every known WebhookState value in schema order.
+func WebhookStateValues() []WebhookState {
+	return []WebhookState{
+		WebhookStateEnabled,
+		WebhookStateDisabled,
+		WebhookStateDisabledDueToFailedDeliveries,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *WebhookState) IsExact() bool {
 	if e != nil {
@@ -67,6 +76,19 @@ const (
 
 func (e WebhookSubscribedEvent) ToPointer() *WebhookSubscribedEvent {
 	return &e
+}
+
+// WebhookSubscribedEventValues returns every known WebhookSubscribedEvent value in schema order.
+func WebhookSubscribedEventValues() []WebhookSubscribedEvent {
+	return []WebhookSubscribedEvent{
+		WebhookSubscribedEventBatchSucceeded,
+		WebhookSubscribedEventBatchExpired,
+		WebhookSubscribedEventBatchFailed,
+		WebhookSubscribedEventInteractionRequiresAction,
+		WebhookSubscribedEventInteractionCompleted,
+		WebhookSubscribedEventInteractionFailed,
+		WebhookSubscribedEventVideoGenerated,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

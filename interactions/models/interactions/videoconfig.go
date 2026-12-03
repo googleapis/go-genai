@@ -38,6 +38,18 @@ func (e Task) ToPointer() *Task {
 	return &e
 }
 
+// TaskValues returns every known Task value in schema order.
+func TaskValues() []Task {
+	return []Task{
+		TaskTextToVideo,
+		TaskImageToVideo,
+		TaskReferenceToVideo,
+		TaskEdit,
+		TaskExtend,
+		TaskUpscale,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Task) IsExact() bool {
 	if e != nil {

@@ -38,6 +38,20 @@ func (e ImageContentMimeType) ToPointer() *ImageContentMimeType {
 	return &e
 }
 
+// ImageContentMimeTypeValues returns every known ImageContentMimeType value in schema order.
+func ImageContentMimeTypeValues() []ImageContentMimeType {
+	return []ImageContentMimeType{
+		ImageContentMimeTypeImagePng,
+		ImageContentMimeTypeImageJpeg,
+		ImageContentMimeTypeImageWebp,
+		ImageContentMimeTypeImageHeic,
+		ImageContentMimeTypeImageHeif,
+		ImageContentMimeTypeImageGif,
+		ImageContentMimeTypeImageBmp,
+		ImageContentMimeTypeImageTiff,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ImageContentMimeType) IsExact() bool {
 	if e != nil {

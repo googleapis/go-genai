@@ -28,6 +28,15 @@ func (e VoiceType) ToPointer() *VoiceType {
 	return &e
 }
 
+// VoiceTypeValues returns every known VoiceType value in schema order.
+func VoiceTypeValues() []VoiceType {
+	return []VoiceType{
+		VoiceTypeReplicated,
+		VoiceTypePrompted,
+		VoiceTypePrebuilt,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *VoiceType) IsExact() bool {
 	if e != nil {

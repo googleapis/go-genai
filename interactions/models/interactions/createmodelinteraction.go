@@ -33,6 +33,13 @@ const (
 func (e ModelInteractionCacheControlEnum) ToPointer() *ModelInteractionCacheControlEnum {
 	return &e
 }
+
+// ModelInteractionCacheControlEnumValues returns every known ModelInteractionCacheControlEnum value in schema order.
+func ModelInteractionCacheControlEnumValues() []ModelInteractionCacheControlEnum {
+	return []ModelInteractionCacheControlEnum{
+		ModelInteractionCacheControlEnumOff,
+	}
+}
 func (e *ModelInteractionCacheControlEnum) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

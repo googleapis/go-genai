@@ -32,6 +32,14 @@ func (e Visualization) ToPointer() *Visualization {
 	return &e
 }
 
+// VisualizationValues returns every known Visualization value in schema order.
+func VisualizationValues() []Visualization {
+	return []Visualization{
+		VisualizationOff,
+		VisualizationAuto,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Visualization) IsExact() bool {
 	if e != nil {

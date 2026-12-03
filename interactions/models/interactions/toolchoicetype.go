@@ -29,6 +29,16 @@ func (e ToolChoiceType) ToPointer() *ToolChoiceType {
 	return &e
 }
 
+// ToolChoiceTypeValues returns every known ToolChoiceType value in schema order.
+func ToolChoiceTypeValues() []ToolChoiceType {
+	return []ToolChoiceType{
+		ToolChoiceTypeAuto,
+		ToolChoiceTypeAny,
+		ToolChoiceTypeNone,
+		ToolChoiceTypeValidated,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ToolChoiceType) IsExact() bool {
 	if e != nil {

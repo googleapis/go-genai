@@ -132,6 +132,13 @@ const (
 func (e CreateEnvironmentRequestNetworkEnum) ToPointer() *CreateEnvironmentRequestNetworkEnum {
 	return &e
 }
+
+// CreateEnvironmentRequestNetworkEnumValues returns every known CreateEnvironmentRequestNetworkEnum value in schema order.
+func CreateEnvironmentRequestNetworkEnumValues() []CreateEnvironmentRequestNetworkEnum {
+	return []CreateEnvironmentRequestNetworkEnum{
+		CreateEnvironmentRequestNetworkEnumDisabled,
+	}
+}
 func (e *CreateEnvironmentRequestNetworkEnum) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

@@ -29,6 +29,16 @@ func (e MediaResolution) ToPointer() *MediaResolution {
 	return &e
 }
 
+// MediaResolutionValues returns every known MediaResolution value in schema order.
+func MediaResolutionValues() []MediaResolution {
+	return []MediaResolution{
+		MediaResolutionLow,
+		MediaResolutionMedium,
+		MediaResolutionHigh,
+		MediaResolutionUltraHigh,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *MediaResolution) IsExact() bool {
 	if e != nil {

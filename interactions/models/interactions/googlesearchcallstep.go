@@ -33,6 +33,15 @@ func (e GoogleSearchCallStepSearchType) ToPointer() *GoogleSearchCallStepSearchT
 	return &e
 }
 
+// GoogleSearchCallStepSearchTypeValues returns every known GoogleSearchCallStepSearchType value in schema order.
+func GoogleSearchCallStepSearchTypeValues() []GoogleSearchCallStepSearchType {
+	return []GoogleSearchCallStepSearchType{
+		GoogleSearchCallStepSearchTypeWebSearch,
+		GoogleSearchCallStepSearchTypeImageSearch,
+		GoogleSearchCallStepSearchTypeEnterpriseWebSearch,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *GoogleSearchCallStepSearchType) IsExact() bool {
 	if e != nil {

@@ -32,6 +32,15 @@ func (e SpreadsheetProcessingOptionsContentLayer) ToPointer() *SpreadsheetProces
 	return &e
 }
 
+// SpreadsheetProcessingOptionsContentLayerValues returns every known SpreadsheetProcessingOptionsContentLayer value in schema order.
+func SpreadsheetProcessingOptionsContentLayerValues() []SpreadsheetProcessingOptionsContentLayer {
+	return []SpreadsheetProcessingOptionsContentLayer{
+		SpreadsheetProcessingOptionsContentLayerVisual,
+		SpreadsheetProcessingOptionsContentLayerData,
+		SpreadsheetProcessingOptionsContentLayerFormulas,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *SpreadsheetProcessingOptionsContentLayer) IsExact() bool {
 	if e != nil {

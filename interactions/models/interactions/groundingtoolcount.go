@@ -33,6 +33,15 @@ func (e GroundingToolCountType) ToPointer() *GroundingToolCountType {
 	return &e
 }
 
+// GroundingToolCountTypeValues returns every known GroundingToolCountType value in schema order.
+func GroundingToolCountTypeValues() []GroundingToolCountType {
+	return []GroundingToolCountType{
+		GroundingToolCountTypeGoogleSearch,
+		GroundingToolCountTypeGoogleMaps,
+		GroundingToolCountTypeRetrieval,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *GroundingToolCountType) IsExact() bool {
 	if e != nil {

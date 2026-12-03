@@ -35,6 +35,14 @@ func (e TranscriptionConfigModeEnum) ToPointer() *TranscriptionConfigModeEnum {
 	return &e
 }
 
+// TranscriptionConfigModeEnumValues returns every known TranscriptionConfigModeEnum value in schema order.
+func TranscriptionConfigModeEnumValues() []TranscriptionConfigModeEnum {
+	return []TranscriptionConfigModeEnum{
+		TranscriptionConfigModeEnumVerbatim,
+		TranscriptionConfigModeEnumSmart,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *TranscriptionConfigModeEnum) IsExact() bool {
 	if e != nil {

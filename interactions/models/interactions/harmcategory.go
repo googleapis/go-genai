@@ -35,6 +35,22 @@ func (e HarmCategory) ToPointer() *HarmCategory {
 	return &e
 }
 
+// HarmCategoryValues returns every known HarmCategory value in schema order.
+func HarmCategoryValues() []HarmCategory {
+	return []HarmCategory{
+		HarmCategoryHateSpeech,
+		HarmCategoryDangerousContent,
+		HarmCategoryHarassment,
+		HarmCategorySexuallyExplicit,
+		HarmCategoryCivicIntegrity,
+		HarmCategoryImageHate,
+		HarmCategoryImageDangerousContent,
+		HarmCategoryImageHarassment,
+		HarmCategoryImageSexuallyExplicit,
+		HarmCategoryJailbreak,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *HarmCategory) IsExact() bool {
 	if e != nil {

@@ -33,6 +33,16 @@ func (e RetrievalRetrievalType) ToPointer() *RetrievalRetrievalType {
 	return &e
 }
 
+// RetrievalRetrievalTypeValues returns every known RetrievalRetrievalType value in schema order.
+func RetrievalRetrievalTypeValues() []RetrievalRetrievalType {
+	return []RetrievalRetrievalType{
+		RetrievalRetrievalTypeVertexAiSearch,
+		RetrievalRetrievalTypeRagStore,
+		RetrievalRetrievalTypeExaAiSearch,
+		RetrievalRetrievalTypeParallelAiSearch,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *RetrievalRetrievalType) IsExact() bool {
 	if e != nil {

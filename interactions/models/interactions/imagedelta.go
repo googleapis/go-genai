@@ -37,6 +37,20 @@ func (e ImageDeltaMimeType) ToPointer() *ImageDeltaMimeType {
 	return &e
 }
 
+// ImageDeltaMimeTypeValues returns every known ImageDeltaMimeType value in schema order.
+func ImageDeltaMimeTypeValues() []ImageDeltaMimeType {
+	return []ImageDeltaMimeType{
+		ImageDeltaMimeTypeImagePng,
+		ImageDeltaMimeTypeImageJpeg,
+		ImageDeltaMimeTypeImageWebp,
+		ImageDeltaMimeTypeImageHeic,
+		ImageDeltaMimeTypeImageHeif,
+		ImageDeltaMimeTypeImageGif,
+		ImageDeltaMimeTypeImageBmp,
+		ImageDeltaMimeTypeImageTiff,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ImageDeltaMimeType) IsExact() bool {
 	if e != nil {

@@ -46,6 +46,24 @@ func (e DocumentContentMimeType) ToPointer() *DocumentContentMimeType {
 	return &e
 }
 
+// DocumentContentMimeTypeValues returns every known DocumentContentMimeType value in schema order.
+func DocumentContentMimeTypeValues() []DocumentContentMimeType {
+	return []DocumentContentMimeType{
+		DocumentContentMimeTypeApplicationPdf,
+		DocumentContentMimeTypeTextCsv,
+		DocumentContentMimeTypeApplicationVndOpenxmlformatsOfficedocumentPresentationmlPresentation,
+		DocumentContentMimeTypeApplicationVndMsPowerpoint,
+		DocumentContentMimeTypeApplicationVndOasisOpendocumentPresentation,
+		DocumentContentMimeTypeApplicationVndOpenxmlformatsOfficedocumentWordprocessingmlDocument,
+		DocumentContentMimeTypeApplicationMsword,
+		DocumentContentMimeTypeApplicationVndOpenxmlformatsOfficedocumentWordprocessingmlTemplate,
+		DocumentContentMimeTypeApplicationVndOasisOpendocumentText,
+		DocumentContentMimeTypeApplicationVndOpenxmlformatsOfficedocumentSpreadsheetmlSheet,
+		DocumentContentMimeTypeApplicationVndMsExcel,
+		DocumentContentMimeTypeApplicationVndOasisOpendocumentSpreadsheet,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *DocumentContentMimeType) IsExact() bool {
 	if e != nil {
@@ -65,6 +83,13 @@ const (
 
 func (e DocumentProcessingEnum) ToPointer() *DocumentProcessingEnum {
 	return &e
+}
+
+// DocumentProcessingEnumValues returns every known DocumentProcessingEnum value in schema order.
+func DocumentProcessingEnumValues() []DocumentProcessingEnum {
+	return []DocumentProcessingEnum{
+		DocumentProcessingEnumStatic,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

@@ -32,6 +32,14 @@ func (e Execution) ToPointer() *Execution {
 	return &e
 }
 
+// ExecutionValues returns every known Execution value in schema order.
+func ExecutionValues() []Execution {
+	return []Execution{
+		ExecutionServer,
+		ExecutionClient,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Execution) IsExact() bool {
 	if e != nil {

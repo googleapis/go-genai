@@ -35,6 +35,13 @@ func (e EnvironmentNetworkEnum) ToPointer() *EnvironmentNetworkEnum {
 	return &e
 }
 
+// EnvironmentNetworkEnumValues returns every known EnvironmentNetworkEnum value in schema order.
+func EnvironmentNetworkEnumValues() []EnvironmentNetworkEnum {
+	return []EnvironmentNetworkEnum{
+		EnvironmentNetworkEnumDisabled,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *EnvironmentNetworkEnum) IsExact() bool {
 	if e != nil {
@@ -180,6 +187,14 @@ const (
 
 func (e Status) ToPointer() *Status {
 	return &e
+}
+
+// StatusValues returns every known Status value in schema order.
+func StatusValues() []Status {
+	return []Status{
+		StatusActive,
+		StatusExpired,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

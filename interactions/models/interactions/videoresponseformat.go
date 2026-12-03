@@ -32,6 +32,14 @@ func (e VideoResponseFormatAspectRatio) ToPointer() *VideoResponseFormatAspectRa
 	return &e
 }
 
+// VideoResponseFormatAspectRatioValues returns every known VideoResponseFormatAspectRatio value in schema order.
+func VideoResponseFormatAspectRatioValues() []VideoResponseFormatAspectRatio {
+	return []VideoResponseFormatAspectRatio{
+		VideoResponseFormatAspectRatioOneHundredAndSixtyNine,
+		VideoResponseFormatAspectRatioNineHundredAndSixteen,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *VideoResponseFormatAspectRatio) IsExact() bool {
 	if e != nil {
@@ -53,6 +61,14 @@ const (
 
 func (e VideoResponseFormatDelivery) ToPointer() *VideoResponseFormatDelivery {
 	return &e
+}
+
+// VideoResponseFormatDeliveryValues returns every known VideoResponseFormatDelivery value in schema order.
+func VideoResponseFormatDeliveryValues() []VideoResponseFormatDelivery {
+	return []VideoResponseFormatDelivery{
+		VideoResponseFormatDeliveryInline,
+		VideoResponseFormatDeliveryURI,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -78,6 +94,16 @@ const (
 
 func (e Resolution) ToPointer() *Resolution {
 	return &e
+}
+
+// ResolutionValues returns every known Resolution value in schema order.
+func ResolutionValues() []Resolution {
+	return []Resolution{
+		ResolutionThreeHundredAndSixtyp,
+		ResolutionSevenHundredAndTwentyp,
+		ResolutionOneThousandAndEightyp,
+		ResolutionFourk,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

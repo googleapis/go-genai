@@ -34,6 +34,16 @@ func (e URLContextResultStatus) ToPointer() *URLContextResultStatus {
 	return &e
 }
 
+// URLContextResultStatusValues returns every known URLContextResultStatus value in schema order.
+func URLContextResultStatusValues() []URLContextResultStatus {
+	return []URLContextResultStatus{
+		URLContextResultStatusSuccess,
+		URLContextResultStatusError,
+		URLContextResultStatusPaywall,
+		URLContextResultStatusUnsafe,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *URLContextResultStatus) IsExact() bool {
 	if e != nil {

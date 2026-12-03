@@ -33,6 +33,14 @@ func (e Method) ToPointer() *Method {
 	return &e
 }
 
+// MethodValues returns every known Method value in schema order.
+func MethodValues() []Method {
+	return []Method{
+		MethodSeverity,
+		MethodProbability,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Method) IsExact() bool {
 	if e != nil {
@@ -58,6 +66,17 @@ const (
 
 func (e Threshold) ToPointer() *Threshold {
 	return &e
+}
+
+// ThresholdValues returns every known Threshold value in schema order.
+func ThresholdValues() []Threshold {
+	return []Threshold{
+		ThresholdBlockLowAndAbove,
+		ThresholdBlockMediumAndAbove,
+		ThresholdBlockOnlyHigh,
+		ThresholdBlockNone,
+		ThresholdOff,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

@@ -43,6 +43,21 @@ func (e VideoContentMimeType) ToPointer() *VideoContentMimeType {
 	return &e
 }
 
+// VideoContentMimeTypeValues returns every known VideoContentMimeType value in schema order.
+func VideoContentMimeTypeValues() []VideoContentMimeType {
+	return []VideoContentMimeType{
+		VideoContentMimeTypeVideoMp4,
+		VideoContentMimeTypeVideoMpeg,
+		VideoContentMimeTypeVideoMpg,
+		VideoContentMimeTypeVideoMov,
+		VideoContentMimeTypeVideoAvi,
+		VideoContentMimeTypeVideoXFlv,
+		VideoContentMimeTypeVideoWebm,
+		VideoContentMimeTypeVideoWmv,
+		VideoContentMimeTypeVideo3gpp,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *VideoContentMimeType) IsExact() bool {
 	if e != nil {
@@ -63,6 +78,14 @@ const (
 
 func (e ProcessingEnum) ToPointer() *ProcessingEnum {
 	return &e
+}
+
+// ProcessingEnumValues returns every known ProcessingEnum value in schema order.
+func ProcessingEnumValues() []ProcessingEnum {
+	return []ProcessingEnum{
+		ProcessingEnumStatic,
+		ProcessingEnumAgentic,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

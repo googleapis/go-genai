@@ -579,31 +579,6 @@ const (
 	URLRetrievalStatusUnsafe URLRetrievalStatus = "URL_RETRIEVAL_STATUS_UNSAFE"
 )
 
-// The reason why the prompt was blocked.
-type BlockedReason string
-
-const (
-	// The blocked reason is unspecified.
-	BlockedReasonUnspecified BlockedReason = "BLOCKED_REASON_UNSPECIFIED"
-	// The prompt was blocked for safety reasons.
-	BlockedReasonSafety BlockedReason = "SAFETY"
-	// The prompt was blocked for other reasons. For example, it may be due to the prompt's
-	// language, or because it contains other harmful content.
-	BlockedReasonOther BlockedReason = "OTHER"
-	// The prompt was blocked because it contains a term from the terminology blocklist.
-	BlockedReasonBlocklist BlockedReason = "BLOCKLIST"
-	// The prompt was blocked because it contains prohibited content.
-	BlockedReasonProhibitedContent BlockedReason = "PROHIBITED_CONTENT"
-	// The prompt was blocked because it contains content that is unsafe for image generation.
-	BlockedReasonImageSafety BlockedReason = "IMAGE_SAFETY"
-	// The prompt was blocked by Model Armor. This enum value is not supported in Gemini
-	// API.
-	BlockedReasonModelArmor BlockedReason = "MODEL_ARMOR"
-	// The prompt was blocked as a jailbreak attempt. This enum value is not supported in
-	// Gemini API.
-	BlockedReasonJailbreak BlockedReason = "JAILBREAK"
-)
-
 // The traffic type for this request. This enum is not supported in Gemini API.
 type TrafficType string
 
@@ -638,6 +613,31 @@ const (
 	MediaModalityAudio MediaModality = "AUDIO"
 	// The `Part` contains a document, such as a PDF.
 	MediaModalityDocument MediaModality = "DOCUMENT"
+)
+
+// The reason why the prompt was blocked.
+type BlockedReason string
+
+const (
+	// The blocked reason is unspecified.
+	BlockedReasonUnspecified BlockedReason = "BLOCKED_REASON_UNSPECIFIED"
+	// The prompt was blocked for safety reasons.
+	BlockedReasonSafety BlockedReason = "SAFETY"
+	// The prompt was blocked for other reasons. For example, it may be due to the prompt's
+	// language, or because it contains other harmful content.
+	BlockedReasonOther BlockedReason = "OTHER"
+	// The prompt was blocked because it contains a term from the terminology blocklist.
+	BlockedReasonBlocklist BlockedReason = "BLOCKLIST"
+	// The prompt was blocked because it contains prohibited content.
+	BlockedReasonProhibitedContent BlockedReason = "PROHIBITED_CONTENT"
+	// The prompt was blocked because it contains content that is unsafe for image generation.
+	BlockedReasonImageSafety BlockedReason = "IMAGE_SAFETY"
+	// The prompt was blocked by Model Armor. This enum value is not supported in Gemini
+	// API.
+	BlockedReasonModelArmor BlockedReason = "MODEL_ARMOR"
+	// The prompt was blocked as a jailbreak attempt. This enum value is not supported in
+	// Gemini API.
+	BlockedReasonJailbreak BlockedReason = "JAILBREAK"
 )
 
 // The stage of the underlying model. This enum is not supported in Vertex AI.
@@ -3961,19 +3961,6 @@ type Candidate struct {
 	ContinuationToken []byte `json:"continuationToken,omitempty"`
 }
 
-// Content filter results for a prompt sent in the request. Note: This is sent only
-// in the first stream chunk and only if no candidates were generated due to content
-// violations.
-type GenerateContentResponsePromptFeedback struct {
-	// Output only. The reason why the prompt was blocked.
-	BlockReason BlockedReason `json:"blockReason,omitempty"`
-	// Output only. A readable message that explains the reason why the prompt was blocked.
-	// This field is not supported in Gemini API.
-	BlockReasonMessage string `json:"blockReasonMessage,omitempty"`
-	// Output only. A list of safety ratings for the prompt. There is one rating per category.
-	SafetyRatings []*SafetyRating `json:"safetyRatings,omitempty"`
-}
-
 // Represents a breakdown of token usage by modality. This message is used in CountTokensResponse
 // and GenerateContentResponse.UsageMetadata to provide a detailed view of how many
 // tokens are used by each modality (e.g., text, image, video) in a request. This is
@@ -3986,9 +3973,7 @@ type ModalityTokenCount struct {
 	TokenCount int32 `json:"tokenCount,omitempty"`
 }
 
-// Usage metadata about the content generation request and response. This message provides
-// a detailed breakdown of token usage and other relevant metrics. This data type is
-// not supported in Gemini API.
+// Usage metadata about the content generation request and response.
 type GenerateContentResponseUsageMetadata struct {
 	// Output only. A detailed breakdown of the token count for each modality in the cached
 	// content.
@@ -4020,6 +4005,21 @@ type GenerateContentResponseUsageMetadata struct {
 	TotalTokenCount int32 `json:"totalTokenCount,omitempty"`
 	// Output only. The traffic type for this request.
 	TrafficType TrafficType `json:"trafficType,omitempty"`
+	// Optional. Output only. Service tier of the request.
+	ServiceTier ServiceTier `json:"serviceTier,omitempty"`
+}
+
+// Content filter results for a prompt sent in the request. Note: This is sent only
+// in the first stream chunk and only if no candidates were generated due to content
+// violations.
+type GenerateContentResponsePromptFeedback struct {
+	// Output only. The reason why the prompt was blocked.
+	BlockReason BlockedReason `json:"blockReason,omitempty"`
+	// Output only. A readable message that explains the reason why the prompt was blocked.
+	// This field is not supported in Gemini API.
+	BlockReasonMessage string `json:"blockReasonMessage,omitempty"`
+	// Output only. A list of safety ratings for the prompt. There is one rating per category.
+	SafetyRatings []*SafetyRating `json:"safetyRatings,omitempty"`
 }
 
 // The status of the underlying model. This is used to indicate the stage of the underlying
@@ -4087,7 +4087,7 @@ type GenerateContentResponse struct {
 	// Output only. response_id is used to identify each response. It is the encoding of
 	// the event_id.
 	ResponseID string `json:"responseId,omitempty"`
-	// Usage metadata about the response(s).
+	// Optional. Usage metadata about the response(s).
 	UsageMetadata *GenerateContentResponseUsageMetadata `json:"usageMetadata,omitempty"`
 	// Output only. The current model status of this model. This field is not supported
 	// in Vertex AI.

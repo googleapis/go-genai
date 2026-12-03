@@ -487,6 +487,7 @@ var defaultRetryHTTPStatusCodes = []int32{
 	502, // Bad gateway.
 	503, // Service unavailable.
 	504, // Gateway timeout.
+	529, // Overloaded.
 }
 
 // LINT.ThenChange(//depot/google3/third_party/py/google/genai/_api_client.py)

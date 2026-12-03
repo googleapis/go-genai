@@ -2055,6 +2055,25 @@ func TestDoRequestRetries(t *testing.T) {
 			wantRequests: 1,
 			wantErrCode:  503,
 		},
+		{
+			desc:         "retries 529 by default",
+			codes:        []int{529, 529, 200},
+			retryOptions: noBackoffRetryOptions(5),
+			wantRequests: 3,
+		},
+		{
+			desc:         "returns 529 as an APIError once attempts run out",
+			codes:        []int{529, 529},
+			retryOptions: noBackoffRetryOptions(2),
+			wantRequests: 2,
+			wantErrCode:  529,
+		},
+		{
+			desc:         "retries 429 by default",
+			codes:        []int{429, 200},
+			retryOptions: noBackoffRetryOptions(5),
+			wantRequests: 2,
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			server := &retryTestServer{codes: tt.codes}

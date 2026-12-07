@@ -1020,6 +1020,20 @@ const (
 	PartMediaResolutionLevelMediaResolutionUltraHigh PartMediaResolutionLevel = "MEDIA_RESOLUTION_ULTRA_HIGH"
 )
 
+// How the model uses this image.
+type ImageReferenceType string
+
+const (
+	// Default value. No masked-editing role is assigned to the image.
+	ImageReferenceTypeUnspecified ImageReferenceType = "REFERENCE_TYPE_UNSPECIFIED"
+	// The image to edit; the mask is applied to it. At most one per turn. If no image is
+	// marked, the model selects the image to edit.
+	ImageReferenceTypeBaseImage ImageReferenceType = "BASE_IMAGE"
+	// A mask over the base image. White pixels mark the area to edit. Exactly one per masked
+	// edit; must match the base image's size.
+	ImageReferenceTypeMask ImageReferenceType = "MASK"
+)
+
 // Resource scope.
 type ResourceScope string
 
@@ -1040,6 +1054,39 @@ const (
 	FeatureSelectionPreferencePrioritizeQuality FeatureSelectionPreference = "PRIORITIZE_QUALITY"
 	FeatureSelectionPreferenceBalanced          FeatureSelectionPreference = "BALANCED"
 	FeatureSelectionPreferencePrioritizeCost    FeatureSelectionPreference = "PRIORITIZE_COST"
+)
+
+// Background transparency mode for generated images.
+type Background string
+
+const (
+	// Default value. Treated as `AUTO`.
+	BackgroundUnspecified Background = "BACKGROUND_UNSPECIFIED"
+	// The model automatically decides whether the background is transparent or opaque based
+	// on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`,
+	// or unset (when unset, transparent images are returned as `image/png` and opaque images
+	// as `image/jpeg`).
+	BackgroundAuto Background = "AUTO"
+	// Generates an image with a transparent background. Supported when the output MIME
+	// type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT`
+	// when the output MIME type is `image/jpeg`.
+	BackgroundTransparent Background = "TRANSPARENT"
+	// Generates an image with an opaque background.
+	BackgroundOpaque Background = "OPAQUE"
+)
+
+// Optional image task.
+// If not set, the model decides what to do from the prompt and input images.
+type ImageTask string
+
+const (
+	// The model decides what to do from the prompt and input images.
+	ImageTaskUnspecified ImageTask = "TASK_UNSPECIFIED"
+	// Upscales the input images to `image_size` without changing their content. Returns
+	// one image per input image, in input order.
+	ImageTaskUpscale ImageTask = "UPSCALE"
+	// Generates an image as separate SVG layers.
+	ImageTaskSvgLayering ImageTask = "SVG_LAYERING"
 )
 
 // Enum representing the Gemini platform embedding API to use.
@@ -1498,6 +1545,12 @@ func (a *AudioMetadata) MarshalJSON() ([]byte, error) {
 	return json.Marshal(aux)
 }
 
+// Metadata describing how the model uses an input image.
+type ImageMetadata struct {
+	// Optional. How the model uses this image.
+	ReferenceType ImageReferenceType `json:"referenceType,omitempty"`
+}
+
 // Result of executing the ExecutableCode. Generated only when the `CodeExecution` tool
 // is used.
 type CodeExecutionResult struct {
@@ -1946,6 +1999,9 @@ type Part struct {
 	// Optional. Audio metadata. The metadata should only be specified while the
 	// audio data is presented in inline_data or file_data.
 	AudioMetadata *AudioMetadata `json:"audioMetadata,omitempty"`
+	// Optional. Metadata describing how the model uses an input image. Only valid on parts
+	// that contain an image.
+	ImageMetadata *ImageMetadata `json:"imageMetadata,omitempty"`
 }
 
 // NewPartFromURI builds a Part from a given file URI and mime type.
@@ -3065,12 +3121,16 @@ type ImageConfigImageOutputOptions struct {
 
 // The image generation configuration to be used in GenerateContentConfig.
 type ImageConfig struct {
-	// Optional. Aspect ratio of the generated images. Supported values are
-	// "1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", and "21:9".
+	// Optional. Aspect ratio of the generated images. Supported values depend on
+	// the model and include "1:1", "1:4", "4:1", "1:8", "8:1", "2:3", "3:2",
+	// "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", and "21:9". Cannot be
+	// specified when `image_size` is set to custom pixel dimensions.
 	AspectRatio string `json:"aspectRatio,omitempty"`
 	// Optional. Specifies the size of generated images. Supported
-	// values are `1K`, `2K`, `4K`. If not specified, the model will use default
-	// value `1K`.
+	// values depend on the model and include `512`, `1K`, `2K`, `4K`, `8K`, or
+	// custom pixel dimensions in `<width>x<height>` format (for example,
+	// `1024x1024`). Custom pixel dimensions cannot be combined with
+	// `aspect_ratio`. If not specified, the model uses its default size.
 	ImageSize string `json:"imageSize,omitempty"`
 	// Optional. Controls the generation of people. Supported values are:
 	// ALLOW_ALL, ALLOW_ADULT, ALLOW_NONE.
@@ -3090,6 +3150,11 @@ type ImageConfig struct {
 	// Optional. The image output format for generated images. This field is not supported
 	// in Gemini API.
 	ImageOutputOptions *ImageConfigImageOutputOptions `json:"imageOutputOptions,omitempty"`
+	// Optional. Background transparency mode for generated images.
+	Background Background `json:"background,omitempty"`
+	// Optional. Optional image task. If not set, the model decides what to do from the
+	// prompt and input images.
+	Task ImageTask `json:"task,omitempty"`
 }
 
 // Configuration for persisting output assets to external storage.

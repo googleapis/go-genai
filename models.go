@@ -2525,6 +2525,16 @@ func imageConfigToMldev(fromObject map[string]any, parentObject map[string]any, 
 		return nil, fmt.Errorf("imageOutputOptions parameter is only supported in Gemini Enterprise Agent Platform mode, not in Gemini Developer API mode.")
 	}
 
+	fromBackground := InternalGetValueByPath(fromObject, []string{"background"})
+	if fromBackground != nil {
+		InternalSetValueByPath(toObject, []string{"background"}, fromBackground)
+	}
+
+	fromTask := InternalGetValueByPath(fromObject, []string{"task"})
+	if fromTask != nil {
+		InternalSetValueByPath(toObject, []string{"task"}, fromTask)
+	}
+
 	return toObject, nil
 }
 
@@ -2564,6 +2574,16 @@ func imageConfigToVertex(fromObject map[string]any, parentObject map[string]any,
 	fromImageOutputOptions := InternalGetValueByPath(fromObject, []string{"imageOutputOptions"})
 	if fromImageOutputOptions != nil {
 		InternalSetValueByPath(toObject, []string{"imageOutputOptions"}, fromImageOutputOptions)
+	}
+
+	fromBackground := InternalGetValueByPath(fromObject, []string{"background"})
+	if fromBackground != nil {
+		InternalSetValueByPath(toObject, []string{"background"}, fromBackground)
+	}
+
+	fromTask := InternalGetValueByPath(fromObject, []string{"task"})
+	if fromTask != nil {
+		InternalSetValueByPath(toObject, []string{"task"}, fromTask)
 	}
 
 	return toObject, nil
@@ -3063,6 +3083,11 @@ func partToMldev(fromObject map[string]any, parentObject map[string]any, rootObj
 		InternalSetValueByPath(toObject, []string{"audioMetadata"}, fromAudioMetadata)
 	}
 
+	fromImageMetadata := InternalGetValueByPath(fromObject, []string{"imageMetadata"})
+	if fromImageMetadata != nil {
+		InternalSetValueByPath(toObject, []string{"imageMetadata"}, fromImageMetadata)
+	}
+
 	keepEmptyTextOnThoughtSignaturePart(toObject)
 
 	return toObject, nil
@@ -3178,6 +3203,11 @@ func partToVertex(fromObject map[string]any, parentObject map[string]any, rootOb
 	fromAudioMetadata := InternalGetValueByPath(fromObject, []string{"audioMetadata"})
 	if fromAudioMetadata != nil {
 		InternalSetValueByPath(toObject, []string{"audioMetadata"}, fromAudioMetadata)
+	}
+
+	fromImageMetadata := InternalGetValueByPath(fromObject, []string{"imageMetadata"})
+	if fromImageMetadata != nil {
+		InternalSetValueByPath(toObject, []string{"imageMetadata"}, fromImageMetadata)
 	}
 
 	keepEmptyTextOnThoughtSignaturePart(toObject)

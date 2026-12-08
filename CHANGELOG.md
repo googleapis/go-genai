@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.81.0](https://github.com/googleapis/go-genai/compare/v1.80.0...v1.81.0) (2026-12-08)
+
+
+### Features
+
+* Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([617c330](https://github.com/googleapis/go-genai/commit/617c330336a0d262873c125baf648cc667fa3aa5))
+* Add image config, metadata, and citation fields to Interactions API ([ec813b5](https://github.com/googleapis/go-genai/commit/ec813b513ee190e96b90e76dab3365beb0fc663c))
+* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([1f8502d](https://github.com/googleapis/go-genai/commit/1f8502d3de12c61119f2f8d3b00613a6d22becf1))
+
+
+### Bug Fixes
+
+* expose service_tier on GenerateContentResponseUsageMetadata ([40f9a6b](https://github.com/googleapis/go-genai/commit/40f9a6ba24a094f05cd14a059f4c9f5ae8c74264))
+* preserve Candidate.finishMessage in Gemini Developer API responses ([28a1885](https://github.com/googleapis/go-genai/commit/28a188513c35e871875ce2d73b643834876a327a))
+* surface backend error messages in Java and Go Interactions SDK errors ([ecccb17](https://github.com/googleapis/go-genai/commit/ecccb17b76e7569a3e2fd2e9fc2e7cc5c689854d))
+
 ## [1.80.0](https://github.com/googleapis/go-genai/compare/v1.79.1...v1.80.0) (2026-12-02)
 
 

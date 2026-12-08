@@ -27,35 +27,36 @@ import (
 type StepDeltaDataType string
 
 const (
-	StepDeltaDataTypeArgumentsDelta      StepDeltaDataType = "arguments_delta"
-	StepDeltaDataTypeAudio               StepDeltaDataType = "audio"
-	StepDeltaDataTypeCodeExecutionCall   StepDeltaDataType = "code_execution_call"
-	StepDeltaDataTypeCodeExecutionResult StepDeltaDataType = "code_execution_result"
-	StepDeltaDataTypeDocument            StepDeltaDataType = "document"
-	StepDeltaDataTypeFileSearchCall      StepDeltaDataType = "file_search_call"
-	StepDeltaDataTypeFileSearchResult    StepDeltaDataType = "file_search_result"
-	StepDeltaDataTypeFunctionResult      StepDeltaDataType = "function_result"
-	StepDeltaDataTypeGoogleMapsCall      StepDeltaDataType = "google_maps_call"
-	StepDeltaDataTypeGoogleMapsResult    StepDeltaDataType = "google_maps_result"
-	StepDeltaDataTypeGoogleSearchCall    StepDeltaDataType = "google_search_call"
-	StepDeltaDataTypeGoogleSearchResult  StepDeltaDataType = "google_search_result"
-	StepDeltaDataTypeImage               StepDeltaDataType = "image"
-	StepDeltaDataTypeMcpServerToolCall   StepDeltaDataType = "mcp_server_tool_call"
-	StepDeltaDataTypeMcpServerToolResult StepDeltaDataType = "mcp_server_tool_result"
-	StepDeltaDataTypeProcessingCall      StepDeltaDataType = "processing_call"
-	StepDeltaDataTypeProcessingResult    StepDeltaDataType = "processing_result"
-	StepDeltaDataTypeRetrievalCall       StepDeltaDataType = "retrieval_call"
-	StepDeltaDataTypeRetrievalResult     StepDeltaDataType = "retrieval_result"
-	StepDeltaDataTypeTextAnnotationDelta StepDeltaDataType = "text_annotation_delta"
-	StepDeltaDataTypeText                StepDeltaDataType = "text"
-	StepDeltaDataTypeThoughtSignature    StepDeltaDataType = "thought_signature"
-	StepDeltaDataTypeThoughtSummary      StepDeltaDataType = "thought_summary"
-	StepDeltaDataTypeToolSearchCall      StepDeltaDataType = "tool_search_call"
-	StepDeltaDataTypeToolSearchResult    StepDeltaDataType = "tool_search_result"
-	StepDeltaDataTypeURLContextCall      StepDeltaDataType = "url_context_call"
-	StepDeltaDataTypeURLContextResult    StepDeltaDataType = "url_context_result"
-	StepDeltaDataTypeVideo               StepDeltaDataType = "video"
-	StepDeltaDataTypeUnknown             StepDeltaDataType = "UNKNOWN"
+	StepDeltaDataTypeArgumentsDelta       StepDeltaDataType = "arguments_delta"
+	StepDeltaDataTypeAudio                StepDeltaDataType = "audio"
+	StepDeltaDataTypeCodeExecutionCall    StepDeltaDataType = "code_execution_call"
+	StepDeltaDataTypeCodeExecutionResult  StepDeltaDataType = "code_execution_result"
+	StepDeltaDataTypeDocument             StepDeltaDataType = "document"
+	StepDeltaDataTypeFileSearchCall       StepDeltaDataType = "file_search_call"
+	StepDeltaDataTypeFileSearchResult     StepDeltaDataType = "file_search_result"
+	StepDeltaDataTypeFunctionResult       StepDeltaDataType = "function_result"
+	StepDeltaDataTypeGoogleMapsCall       StepDeltaDataType = "google_maps_call"
+	StepDeltaDataTypeGoogleMapsResult     StepDeltaDataType = "google_maps_result"
+	StepDeltaDataTypeGoogleSearchCall     StepDeltaDataType = "google_search_call"
+	StepDeltaDataTypeGoogleSearchResult   StepDeltaDataType = "google_search_result"
+	StepDeltaDataTypeImageAnnotationDelta StepDeltaDataType = "image_annotation_delta"
+	StepDeltaDataTypeImage                StepDeltaDataType = "image"
+	StepDeltaDataTypeMcpServerToolCall    StepDeltaDataType = "mcp_server_tool_call"
+	StepDeltaDataTypeMcpServerToolResult  StepDeltaDataType = "mcp_server_tool_result"
+	StepDeltaDataTypeProcessingCall       StepDeltaDataType = "processing_call"
+	StepDeltaDataTypeProcessingResult     StepDeltaDataType = "processing_result"
+	StepDeltaDataTypeRetrievalCall        StepDeltaDataType = "retrieval_call"
+	StepDeltaDataTypeRetrievalResult      StepDeltaDataType = "retrieval_result"
+	StepDeltaDataTypeTextAnnotationDelta  StepDeltaDataType = "text_annotation_delta"
+	StepDeltaDataTypeText                 StepDeltaDataType = "text"
+	StepDeltaDataTypeThoughtSignature     StepDeltaDataType = "thought_signature"
+	StepDeltaDataTypeThoughtSummary       StepDeltaDataType = "thought_summary"
+	StepDeltaDataTypeToolSearchCall       StepDeltaDataType = "tool_search_call"
+	StepDeltaDataTypeToolSearchResult     StepDeltaDataType = "tool_search_result"
+	StepDeltaDataTypeURLContextCall       StepDeltaDataType = "url_context_call"
+	StepDeltaDataTypeURLContextResult     StepDeltaDataType = "url_context_result"
+	StepDeltaDataTypeVideo                StepDeltaDataType = "video"
+	StepDeltaDataTypeUnknown              StepDeltaDataType = "UNKNOWN"
 )
 
 type StepDeltaData struct {
@@ -71,6 +72,7 @@ type StepDeltaData struct {
 	GoogleMapsResultDelta    *GoogleMapsResultDelta    `queryParam:"inline" union:"member"`
 	GoogleSearchCallDelta    *GoogleSearchCallDelta    `queryParam:"inline" union:"member"`
 	GoogleSearchResultDelta  *GoogleSearchResultDelta  `queryParam:"inline" union:"member"`
+	ImageAnnotationDelta     *ImageAnnotationDelta     `queryParam:"inline" union:"member"`
 	ImageDelta               *ImageDelta               `queryParam:"inline" union:"member"`
 	MCPServerToolCallDelta   *MCPServerToolCallDelta   `queryParam:"inline" union:"member"`
 	MCPServerToolResultDelta *MCPServerToolResultDelta `queryParam:"inline" union:"member"`
@@ -93,7 +95,7 @@ type StepDeltaData struct {
 }
 
 type StepDeltaDataMember interface {
-	ArgumentsDelta | AudioDelta | CodeExecutionCallDelta | CodeExecutionResultDelta | DocumentDelta | FileSearchCallDelta | FileSearchResultDelta | FunctionResultDelta | GoogleMapsCallDelta | GoogleMapsResultDelta | GoogleSearchCallDelta | GoogleSearchResultDelta | ImageDelta | MCPServerToolCallDelta | MCPServerToolResultDelta | ProcessingCallDelta | ProcessingResultDelta | RetrievalCallDelta | RetrievalResultDelta | TextAnnotationDelta | TextDelta | ThoughtSignatureDelta | ThoughtSummaryDelta | ToolSearchCallDelta | ToolSearchResultDelta | URLContextCallDelta | URLContextResultDelta | VideoDelta
+	ArgumentsDelta | AudioDelta | CodeExecutionCallDelta | CodeExecutionResultDelta | DocumentDelta | FileSearchCallDelta | FileSearchResultDelta | FunctionResultDelta | GoogleMapsCallDelta | GoogleMapsResultDelta | GoogleSearchCallDelta | GoogleSearchResultDelta | ImageAnnotationDelta | ImageDelta | MCPServerToolCallDelta | MCPServerToolResultDelta | ProcessingCallDelta | ProcessingResultDelta | RetrievalCallDelta | RetrievalResultDelta | TextAnnotationDelta | TextDelta | ThoughtSignatureDelta | ThoughtSummaryDelta | ToolSearchCallDelta | ToolSearchResultDelta | URLContextCallDelta | URLContextResultDelta | VideoDelta
 }
 
 func NewStepDeltaData[T StepDeltaDataMember](val T) StepDeltaData {
@@ -169,6 +171,12 @@ func NewStepDeltaData[T StepDeltaDataMember](val T) StepDeltaData {
 		return StepDeltaData{
 			GoogleSearchResultDelta: &v,
 			Type:                    typ,
+		}
+	case ImageAnnotationDelta:
+		typ := StepDeltaDataTypeImageAnnotationDelta
+		return StepDeltaData{
+			ImageAnnotationDelta: &v,
+			Type:                 typ,
 		}
 	case ImageDelta:
 		typ := StepDeltaDataTypeImage
@@ -422,6 +430,15 @@ func (u *StepDeltaData) UnmarshalJSON(data []byte) (err error) {
 		u.GoogleSearchResultDelta = googleSearchResultDelta
 		u.Type = StepDeltaDataTypeGoogleSearchResult
 		return nil
+	case "image_annotation_delta":
+		imageAnnotationDelta := new(ImageAnnotationDelta)
+		if err := utils.UnmarshalJSON(data, &imageAnnotationDelta, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Type == image_annotation_delta) type ImageAnnotationDelta within StepDeltaData: %w", string(data), err)
+		}
+
+		u.ImageAnnotationDelta = imageAnnotationDelta
+		u.Type = StepDeltaDataTypeImageAnnotationDelta
+		return nil
 	case "image":
 		imageDelta := new(ImageDelta)
 		if err := utils.UnmarshalJSON(data, &imageDelta, "", true, nil); err != nil {
@@ -621,6 +638,10 @@ func (u StepDeltaData) MarshalJSON() ([]byte, error) {
 
 	if u.GoogleSearchResultDelta != nil {
 		return utils.MarshalJSON(u.GoogleSearchResultDelta, "", true)
+	}
+
+	if u.ImageAnnotationDelta != nil {
+		return utils.MarshalJSON(u.ImageAnnotationDelta, "", true)
 	}
 
 	if u.ImageDelta != nil {

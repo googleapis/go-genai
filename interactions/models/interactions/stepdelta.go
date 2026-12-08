@@ -99,6 +99,10 @@ func (s *StepDelta) GetDeltaGoogleSearchResult() *GoogleSearchResultDelta {
 	return s.GetDelta().GoogleSearchResultDelta
 }
 
+func (s *StepDelta) GetDeltaImageAnnotationDelta() *ImageAnnotationDelta {
+	return s.GetDelta().ImageAnnotationDelta
+}
+
 func (s *StepDelta) GetDeltaImage() *ImageDelta {
 	return s.GetDelta().ImageDelta
 }

@@ -85,6 +85,78 @@ func (e *ImageConfigImageSize) IsExact() bool {
 	return false
 }
 
+// PersonGeneration - Controls whether the model can generate images of people.
+type PersonGeneration string
+
+const (
+	PersonGenerationAllowAll   PersonGeneration = "allow_all"
+	PersonGenerationAllowAdult PersonGeneration = "allow_adult"
+	PersonGenerationAllowNone  PersonGeneration = "allow_none"
+)
+
+func (e PersonGeneration) ToPointer() *PersonGeneration {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *PersonGeneration) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "allow_all", "allow_adult", "allow_none":
+			return true
+		}
+	}
+	return false
+}
+
+// ProminentPeople - Controls whether the model can generate images of prominent people. If used
+// with `person_generation`, `person_generation` takes precedence.
+type ProminentPeople string
+
+const (
+	ProminentPeopleAllow ProminentPeople = "allow"
+	ProminentPeopleBlock ProminentPeople = "block"
+)
+
+func (e ProminentPeople) ToPointer() *ProminentPeople {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ProminentPeople) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "allow", "block":
+			return true
+		}
+	}
+	return false
+}
+
+// ImageConfigTask - Optional image task. If not specified, the model decides what to do from
+// the input prompt and images.
+type ImageConfigTask string
+
+const (
+	ImageConfigTaskUpscale     ImageConfigTask = "upscale"
+	ImageConfigTaskSvgLayering ImageConfigTask = "svg_layering"
+)
+
+func (e ImageConfigTask) ToPointer() *ImageConfigTask {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ImageConfigTask) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "upscale", "svg_layering":
+			return true
+		}
+	}
+	return false
+}
+
 // ImageConfig - The configuration for image interaction.
 //
 // Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
@@ -98,6 +170,14 @@ type ImageConfig struct {
 	// Specifies the size of generated images. Supported values are `1K`, `2K`,
 	// `4K`. If not specified, the model will use default value `1K`.
 	ImageSize *ImageConfigImageSize `json:"image_size,omitzero"`
+	// Controls whether the model can generate images of people.
+	PersonGeneration *PersonGeneration `json:"person_generation,omitzero"`
+	// Controls whether the model can generate images of prominent people. If used
+	// with `person_generation`, `person_generation` takes precedence.
+	ProminentPeople *ProminentPeople `json:"prominent_people,omitzero"`
+	// Optional image task. If not specified, the model decides what to do from
+	// the input prompt and images.
+	Task *ImageConfigTask `json:"task,omitzero"`
 }
 
 func (i ImageConfig) MarshalJSON() ([]byte, error) {
@@ -123,4 +203,25 @@ func (i *ImageConfig) GetImageSize() *ImageConfigImageSize {
 		return nil
 	}
 	return i.ImageSize
+}
+
+func (i *ImageConfig) GetPersonGeneration() *PersonGeneration {
+	if i == nil {
+		return nil
+	}
+	return i.PersonGeneration
+}
+
+func (i *ImageConfig) GetProminentPeople() *ProminentPeople {
+	if i == nil {
+		return nil
+	}
+	return i.ProminentPeople
+}
+
+func (i *ImageConfig) GetTask() *ImageConfigTask {
+	if i == nil {
+		return nil
+	}
+	return i.Task
 }

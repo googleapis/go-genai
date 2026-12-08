@@ -51,6 +51,8 @@ func (e *ImageContentMimeType) IsExact() bool {
 
 // ImageContent - An image content block.
 type ImageContent struct {
+	// Metadata and annotations for this image.
+	Annotations []ImageAnnotation `json:"annotations,omitzero"`
 	// The image content.
 	Data *string `json:"data,omitzero"`
 	// The mime type of the image.
@@ -71,6 +73,13 @@ func (i *ImageContent) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (i *ImageContent) GetAnnotations() []ImageAnnotation {
+	if i == nil {
+		return nil
+	}
+	return i.Annotations
 }
 
 func (i *ImageContent) GetData() *string {

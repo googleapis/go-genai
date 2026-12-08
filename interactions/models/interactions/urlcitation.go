@@ -24,6 +24,8 @@ import (
 type URLCitation struct {
 	// End of the attributed segment, exclusive.
 	EndIndex *int `json:"end_index,omitzero"`
+	// The URL of the image from the source used for grounding.
+	ImageURL *string `json:"image_url,omitzero"`
 	// Start of segment of the response that is attributed to this source.
 	//
 	// Index indicates the start of the segment, measured in bytes.
@@ -52,6 +54,13 @@ func (u *URLCitation) GetEndIndex() *int {
 		return nil
 	}
 	return u.EndIndex
+}
+
+func (u *URLCitation) GetImageURL() *string {
+	if u == nil {
+		return nil
+	}
+	return u.ImageURL
 }
 
 func (u *URLCitation) GetStartIndex() *int {

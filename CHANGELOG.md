@@ -7,7 +7,7 @@
 
 * Add `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata` ([617c330](https://github.com/googleapis/go-genai/commit/617c330336a0d262873c125baf648cc667fa3aa5))
 * Add image config, metadata, and citation fields to Interactions API ([ec813b5](https://github.com/googleapis/go-genai/commit/ec813b513ee190e96b90e76dab3365beb0fc663c))
-* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried ([1f8502d](https://github.com/googleapis/go-genai/commit/1f8502d3de12c61119f2f8d3b00613a6d22becf1))
+* retry HTTP 529 by default; 529 is raised as a server error, and 429 is still retried (this feature will be ready after Jan 15 2027) ([1f8502d](https://github.com/googleapis/go-genai/commit/1f8502d3de12c61119f2f8d3b00613a6d22becf1))
 
 
 ### Bug Fixes

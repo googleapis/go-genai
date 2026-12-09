@@ -8804,10 +8804,10 @@ type AutomaticActivityDetection struct {
 	StartOfSpeechSensitivity StartSensitivity `json:"startOfSpeechSensitivity,omitempty"`
 	// Optional. Determines how likely detected speech is ended.
 	EndOfSpeechSensitivity EndSensitivity `json:"endOfSpeechSensitivity,omitempty"`
-	// Optional. The required duration of detected speech before start-of-speech is committed.
-	// The lower this value the more sensitive the start-of-speech detection is and the
-	// shorter speech can be recognized. However, this also increases the probability of
-	// false positives.
+	// Optional. The duration of audio in milliseconds to include before speech is detected.
+	// This look-back ensures the model captures the full onset of speech, including the
+	// first syllable, which may start before voice activity detection triggers. A smaller
+	// value may cause the beginning of words to be clipped.
 	PrefixPaddingMs *int32 `json:"prefixPaddingMs,omitempty"`
 	// Optional. The required duration of detected non-speech (e.g. silence) before end-of-speech
 	// is committed. The larger this value, the longer speech gaps can be without interrupting

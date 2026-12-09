@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.82.0](https://github.com/googleapis/go-genai/compare/v1.81.0...v1.82.0) (2026-12-09)
+
+
+### Features
+
+* Add language_code to AudioTranscription and WordInfo ([b73f986](https://github.com/googleapis/go-genai/commit/b73f986cda4530528108ceab662e30860da2c474))
+* expose `Agent.environment`, `Agent.environment_id`, and `AgentEnvironment` in the GenAI SDKs ([f0cc4aa](https://github.com/googleapis/go-genai/commit/f0cc4aa30ed99f81457d78aff5bdf398f434fc10))
+* expose cache_control on GenerateContentConfig ([e28bd23](https://github.com/googleapis/go-genai/commit/e28bd23d777cabea97f3558cfd31fa95e9e95922))
+* **interactions:** add request-level cache_control (mode = off) support ([2224db7](https://github.com/googleapis/go-genai/commit/2224db7bc4e6bea3364eaa8fb8caa9247ac85550))
+* update discovery doc ([ea7c1e1](https://github.com/googleapis/go-genai/commit/ea7c1e16f2b3146dd1729e3c4ca3fa23d7b0ab17))
+
+
+### Bug Fixes
+
+* **tokenizer:** use per-user cache directory and atomic writes for model cache ([b445c98](https://github.com/googleapis/go-genai/commit/b445c987b3b7490219c9ba464e927164c47f1834))
+
 ## [1.81.0](https://github.com/googleapis/go-genai/compare/v1.80.0...v1.81.0) (2026-12-08)
 
 

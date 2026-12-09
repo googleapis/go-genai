@@ -14,9 +14,16 @@
 package tokenizer
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
+	"sync/atomic"
 	"testing"
 
 	"google.golang.org/genai"
@@ -57,10 +64,13 @@ func TestLoadModelData(t *testing.T) {
 	checkDataAndErr(data, err)
 
 	// Overwrite cache file with wrong data, and try again.
-	cacheDir := filepath.Join(os.TempDir(), "vertexai_tokenizer_model")
+	cacheDir, err := tokenizerCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
 	cachePath := filepath.Join(cacheDir, hashString([]byte(config.modelURL)))
-	_ = os.MkdirAll(cacheDir, 0770)
-	_ = os.WriteFile(cachePath, []byte{0, 1, 2, 3}, 0660)
+	_ = os.MkdirAll(cacheDir, 0700)
+	_ = os.WriteFile(cachePath, []byte{0, 1, 2, 3}, 0600)
 	data, err = loadModelData(config.modelURL, config.modelHash)
 	checkDataAndErr(data, err)
 }
@@ -430,4 +440,352 @@ func TestComputeTokensEmptyContent(t *testing.T) {
 	if len(got.TokensInfo) != 0 {
 		t.Errorf("expected empty TokensInfo for nil content, got %v entries", len(got.TokensInfo))
 	}
+}
+
+func setTestUserCacheDir(t *testing.T, fn func() (string, error)) {
+	t.Helper()
+	orig := userCacheDir
+	userCacheDir = fn
+	t.Cleanup(func() {
+		userCacheDir = orig
+	})
+}
+
+func newTestModelServer(t *testing.T, payload []byte) (*httptest.Server, *atomic.Int32) {
+	t.Helper()
+	var requests atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(payload)
+	}))
+	t.Cleanup(srv.Close)
+	return srv, &requests
+}
+
+func TestLoadModelDataCacheHitAndCorruption(t *testing.T) {
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("valid-tokenizer-model-payload")
+	wantHash := hashString(payload)
+	srv, requests := newTestModelServer(t, payload)
+
+	// First load downloads and populates the per-user cache.
+	got, err := loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("first loadModelData failed: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("expected 1 download request, got %d", requests.Load())
+	}
+
+	// Second load should be served from cache without hitting the server.
+	got, err = loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("second loadModelData failed: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("expected cache hit (1 request total), got %d", requests.Load())
+	}
+
+	// Corrupt the cached file and verify loadModelData re-downloads and heals it.
+	cachePath := filepath.Join(baseCache, tokenizerCacheDirName, hashString([]byte(srv.URL)))
+	if err := os.WriteFile(cachePath, []byte("corrupted"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	got, err = loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("loadModelData after corruption failed: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+	if requests.Load() != 2 {
+		t.Fatalf("expected 2 download requests after corruption, got %d", requests.Load())
+	}
+}
+
+func TestLoadModelDataDoesNotUseTempDir(t *testing.T) {
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("tokenizer-payload-no-tmp")
+	wantHash := hashString(payload)
+	srv, _ := newTestModelServer(t, payload)
+
+	if _, err := loadModelData(srv.URL, wantHash); err != nil {
+		t.Fatalf("loadModelData failed: %v", err)
+	}
+
+	urlHash := hashString([]byte(srv.URL))
+	tmpCachePath := filepath.Join(os.TempDir(), tokenizerCacheDirName, urlHash)
+	if _, err := os.Lstat(tmpCachePath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected no cache file in os.TempDir (%s), got err=%v", tmpCachePath, err)
+	}
+
+	userCachePath := filepath.Join(baseCache, tokenizerCacheDirName, urlHash)
+	if _, err := os.Lstat(userCachePath); err != nil {
+		t.Fatalf("expected cache file in user cache dir (%s), got err=%v", userCachePath, err)
+	}
+}
+
+func TestLoadModelDataSymlinkClobber(t *testing.T) {
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("downloaded-tokenizer-model-bytes")
+	wantHash := hashString(payload)
+	srv, _ := newTestModelServer(t, payload)
+
+	victimDir := t.TempDir()
+	victimPath := filepath.Join(victimDir, "victim_bashrc")
+	victimOrig := []byte("# original victim file -- must not be overwritten\n")
+	if err := os.WriteFile(victimPath, victimOrig, 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	cacheDir := filepath.Join(baseCache, tokenizerCacheDirName)
+	if err := os.MkdirAll(cacheDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	cachePath := filepath.Join(cacheDir, hashString([]byte(srv.URL)))
+	if err := os.Symlink(victimPath, cachePath); err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("symlinks not supported on this Windows environment: %v", err)
+		}
+		t.Fatal(err)
+	}
+
+	got, err := loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("loadModelData failed: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+
+	// Victim file must remain completely untouched.
+	victimAfter, err := os.ReadFile(victimPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(victimAfter, victimOrig) {
+		t.Fatalf("victim file was clobbered: got %q, want %q", victimAfter, victimOrig)
+	}
+
+	// Cache entry must now be a regular file, not a symlink.
+	info, err := os.Lstat(cachePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.Mode().IsRegular() {
+		t.Fatalf("expected cache entry to be a regular file, got mode %v", info.Mode())
+	}
+
+	// Ensure no temporary files were left behind.
+	entries, err := os.ReadDir(cacheDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("expected exactly 1 file in cache dir, got %d", len(entries))
+	}
+}
+
+func TestLoadModelDataReadSymlinkIgnored(t *testing.T) {
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("valid-payload-behind-symlink")
+	wantHash := hashString(payload)
+	srv, requests := newTestModelServer(t, payload)
+
+	// Plant a symlink pointing to an external file that happens to hold valid bytes.
+	targetPath := filepath.Join(t.TempDir(), "external_target")
+	if err := os.WriteFile(targetPath, payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cacheDir := filepath.Join(baseCache, tokenizerCacheDirName)
+	if err := os.MkdirAll(cacheDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	cachePath := filepath.Join(cacheDir, hashString([]byte(srv.URL)))
+	if err := os.Symlink(targetPath, cachePath); err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("symlinks not supported on this Windows environment: %v", err)
+		}
+		t.Fatal(err)
+	}
+
+	got, err := loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("loadModelData failed: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("expected symlink cache entry to be ignored and re-downloaded, got %d requests", requests.Load())
+	}
+	info, err := os.Lstat(cachePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !info.Mode().IsRegular() {
+		t.Fatalf("expected symlink to be replaced with a regular file, got mode %v", info.Mode())
+	}
+}
+
+func TestLoadModelDataSymlinkCacheDirRejected(t *testing.T) {
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("tokenizer-payload-symlink-dir")
+	wantHash := hashString(payload)
+	srv, _ := newTestModelServer(t, payload)
+
+	victimDir := t.TempDir()
+	cacheDir := filepath.Join(baseCache, tokenizerCacheDirName)
+	if err := os.Symlink(victimDir, cacheDir); err != nil {
+		if runtime.GOOS == "windows" {
+			t.Skipf("symlinks not supported on this Windows environment: %v", err)
+		}
+		t.Fatal(err)
+	}
+
+	if _, err := loadModelData(srv.URL, wantHash); err == nil {
+		t.Fatal("expected error when cache dir is a symlink, got nil")
+	}
+
+	entries, err := os.ReadDir(victimDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Fatalf("expected victim dir to remain empty, got %d entries", len(entries))
+	}
+}
+
+func TestLoadModelDataCachePermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Unix file mode bits are not enforced on Windows")
+	}
+
+	baseCache := t.TempDir()
+	setTestUserCacheDir(t, func() (string, error) { return baseCache, nil })
+
+	payload := []byte("tokenizer-payload-perms")
+	wantHash := hashString(payload)
+	srv, _ := newTestModelServer(t, payload)
+
+	if _, err := loadModelData(srv.URL, wantHash); err != nil {
+		t.Fatalf("loadModelData failed: %v", err)
+	}
+
+	cacheDir := filepath.Join(baseCache, tokenizerCacheDirName)
+	dirInfo, err := os.Lstat(cacheDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := dirInfo.Mode().Perm(); perm != 0700 {
+		t.Errorf("cache dir permissions = %o, want 0700", perm)
+	}
+
+	cachePath := filepath.Join(cacheDir, hashString([]byte(srv.URL)))
+	fileInfo, err := os.Lstat(cachePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if perm := fileInfo.Mode().Perm(); perm != 0600 {
+		t.Errorf("cache file permissions = %o, want 0600", perm)
+	}
+}
+
+func TestLoadModelDataNoUserCacheDir(t *testing.T) {
+	setTestUserCacheDir(t, func() (string, error) {
+		return "", errors.New("cache dir unavailable")
+	})
+
+	payload := []byte("tokenizer-payload-no-cache-dir")
+	wantHash := hashString(payload)
+	srv, requests := newTestModelServer(t, payload)
+
+	got, err := loadModelData(srv.URL, wantHash)
+	if err != nil {
+		t.Fatalf("loadModelData failed when UserCacheDir unavailable: %v", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("got %q, want %q", got, payload)
+	}
+	if requests.Load() != 1 {
+		t.Fatalf("expected 1 download request, got %d", requests.Load())
+	}
+
+	// Must not fall back to os.TempDir().
+	tmpCachePath := filepath.Join(os.TempDir(), tokenizerCacheDirName, hashString([]byte(srv.URL)))
+	if _, err := os.Lstat(tmpCachePath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("expected no fallback file in os.TempDir, got err=%v", err)
+	}
+}
+
+func TestDownloadModelFileSizeLimit(t *testing.T) {
+	t.Run("exact_limit_succeeds", func(t *testing.T) {
+		payload := bytes.Repeat([]byte("a"), 64)
+		srv, _ := newTestModelServer(t, payload)
+
+		got, err := downloadModelFileWithLimit(srv.URL, 64)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !bytes.Equal(got, payload) {
+			t.Fatalf("payload mismatch")
+		}
+	})
+
+	t.Run("content_length_exceeds_limit", func(t *testing.T) {
+		payload := bytes.Repeat([]byte("a"), 65)
+		srv, _ := newTestModelServer(t, payload)
+
+		_, err := downloadModelFileWithLimit(srv.URL, 64)
+		if err == nil || !strings.Contains(err.Error(), "exceeds maximum allowed size") {
+			t.Fatalf("expected size limit error, got %v", err)
+		}
+	})
+
+	t.Run("chunked_body_exceeds_limit", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			flusher, ok := w.(http.Flusher)
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(bytes.Repeat([]byte("b"), 40))
+			if ok {
+				flusher.Flush()
+			}
+			_, _ = w.Write(bytes.Repeat([]byte("b"), 40))
+		}))
+		t.Cleanup(srv.Close)
+
+		_, err := downloadModelFileWithLimit(srv.URL, 64)
+		if err == nil || !strings.Contains(err.Error(), "exceeds maximum allowed size") {
+			t.Fatalf("expected size limit error on chunked response, got %v", err)
+		}
+	})
+
+	t.Run("non_200_status_rejected", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Error(w, "not found", http.StatusNotFound)
+		}))
+		t.Cleanup(srv.Close)
+
+		_, err := downloadModelFileWithLimit(srv.URL, 64)
+		if err == nil || !strings.Contains(err.Error(), "404") {
+			t.Fatalf("expected HTTP 404 error, got %v", err)
+		}
+	})
 }

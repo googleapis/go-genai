@@ -19,8 +19,10 @@ package tokenizer
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -359,15 +361,52 @@ func (ta *textsAccumulator) traverseAny(value any) {
 	}
 }
 
-// downloadModelFile downloads a file from the given URL.
+const (
+	tokenizerCacheDirName = "vertexai_tokenizer_model"
+	// maxModelFileSize bounds downloaded and cached SentencePiece model files
+	// (current models are ~4-5 MiB) to prevent unbounded memory consumption.
+	maxModelFileSize = 16 * 1024 * 1024
+)
+
+// userCacheDir returns the per-user cache directory. Overridden in tests.
+var userCacheDir = os.UserCacheDir
+
+func tokenizerCacheDir() (string, error) {
+	baseDir, err := userCacheDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(baseDir, tokenizerCacheDirName), nil
+}
+
+// downloadModelFile downloads a file from the given URL, enforcing a maximum
+// size cap to prevent unbounded memory allocation.
 func downloadModelFile(url string) ([]byte, error) {
+	return downloadModelFileWithLimit(url, maxModelFileSize)
+}
+
+func downloadModelFileWithLimit(url string, maxSize int64) ([]byte, error) {
 	resp, err := http.Get(url)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
 
-	return io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected HTTP status %d", resp.StatusCode)
+	}
+	if resp.ContentLength > maxSize {
+		return nil, fmt.Errorf("model file size %d exceeds maximum allowed size of %d bytes", resp.ContentLength, maxSize)
+	}
+
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > maxSize {
+		return nil, fmt.Errorf("model file exceeds maximum allowed size of %d bytes", maxSize)
+	}
+	return data, nil
 }
 
 // hashString computes a hex string of the SHA256 hash of data.
@@ -376,41 +415,161 @@ func hashString(data []byte) string {
 	return hex.EncodeToString(hash256[:])
 }
 
-// loadModelData loads model data from the given URL, using a local file-system
-// cache. wantHash is the hash (as returned by [hashString] expected on the
-// loaded data.
+// readCacheFile reads name from cacheDir without following symlinks or
+// exceeding maxModelFileSize.
+func readCacheFile(cacheDir, name string) ([]byte, error) {
+	dirInfo, err := os.Lstat(cacheDir)
+	if err != nil {
+		return nil, err
+	}
+	if !dirInfo.IsDir() {
+		return nil, fmt.Errorf("cache dir %q is not a directory", cacheDir)
+	}
+
+	root, err := os.OpenRoot(cacheDir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+
+	info, err := root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("cache entry %q is not a regular file", name)
+	}
+
+	f, err := root.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("cache entry %q is not a regular file", name)
+	}
+
+	data, err := io.ReadAll(io.LimitReader(f, maxModelFileSize+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > maxModelFileSize {
+		return nil, fmt.Errorf("cached model file exceeds maximum allowed size of %d bytes", maxModelFileSize)
+	}
+	return data, nil
+}
+
+// createTempInRoot creates a uniquely named 0600 file inside root using
+// O_CREATE|O_EXCL so pre-existing files and symlinks are never followed.
+func createTempInRoot(root *os.Root, prefix string) (*os.File, string, error) {
+	var randBytes [8]byte
+	for i := 0; i < 10000; i++ {
+		if _, err := rand.Read(randBytes[:]); err != nil {
+			return nil, "", err
+		}
+		tmpName := prefix + hex.EncodeToString(randBytes[:]) + ".tmp"
+		f, err := root.OpenFile(tmpName, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0600)
+		if err == nil {
+			return f, tmpName, nil
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return nil, "", err
+		}
+	}
+	return nil, "", fmt.Errorf("creating unique temp file in cache dir: too many collisions")
+}
+
+// writeCacheFile writes data to name inside cacheDir using a private 0700
+// directory, an O_EXCL 0600 temp file, and an atomic rename so symlinks at
+// cacheDir or name are never followed.
+func writeCacheFile(cacheDir, name string, data []byte) error {
+	if info, err := os.Lstat(cacheDir); err == nil && !info.IsDir() {
+		return fmt.Errorf("cache dir %q is not a directory", cacheDir)
+	}
+	if err := os.MkdirAll(cacheDir, 0700); err != nil {
+		return fmt.Errorf("creating cache dir: %w", err)
+	}
+	dirInfo, err := os.Lstat(cacheDir)
+	if err != nil {
+		return fmt.Errorf("inspecting cache dir: %w", err)
+	}
+	if !dirInfo.IsDir() {
+		return fmt.Errorf("cache dir %q is not a directory", cacheDir)
+	}
+
+	root, err := os.OpenRoot(cacheDir)
+	if err != nil {
+		return fmt.Errorf("opening cache dir: %w", err)
+	}
+	defer root.Close()
+
+	tmpFile, tmpName, err := createTempInRoot(root, name+".")
+	if err != nil {
+		return fmt.Errorf("creating temp cache file: %w", err)
+	}
+
+	renamed := false
+	defer func() {
+		if !renamed {
+			_ = root.Remove(tmpName)
+		}
+	}()
+
+	if _, err := tmpFile.Write(data); err != nil {
+		_ = tmpFile.Close()
+		return fmt.Errorf("writing temp cache file: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("closing temp cache file: %w", err)
+	}
+
+	if err := root.Rename(tmpName, name); err != nil {
+		return fmt.Errorf("renaming cache file: %w", err)
+	}
+	renamed = true
+	return nil
+}
+
+// loadModelData loads model data from the given URL, using a per-user local
+// file-system cache. wantHash is the hash (as returned by [hashString])
+// expected on the loaded data.
 //
 // Caching logic:
 //
-// Assuming $TEMP_DIR is the temporary directory used by the OS, this function
-// uses the file $TEMP_DIR/vertexai_tokenizer_model/$urlhash as a cache, where
-// $urlhash is hashString(url).
+// Using the per-user cache directory returned by [os.UserCacheDir], this
+// function stores the file at $USER_CACHE_DIR/vertexai_tokenizer_model/$urlhash,
+// where $urlhash is hashString(url). If the user cache directory cannot be
+// determined, disk caching is skipped.
 //
 // If this cache file doesn't exist, or the data it contains doesn't match
-// wantHash, downloads data from the URL and writes it into the cache. If the
-// URL's data doesn't match the hash, an error is returned.
+// wantHash, downloads data from the URL and atomically writes it into the
+// cache. If the URL's data doesn't match the hash, an error is returned.
 func loadModelData(url string, wantHash string) ([]byte, error) {
 	urlhash := hashString([]byte(url))
-	cacheDir := filepath.Join(os.TempDir(), "vertexai_tokenizer_model")
-	cachePath := filepath.Join(cacheDir, urlhash)
+	cacheDir, cacheErr := tokenizerCacheDir()
 
-	cacheData, err := os.ReadFile(cachePath)
-	if err != nil || hashString(cacheData) != wantHash {
-		cacheData, err = downloadModelFile(url)
-		if err != nil {
-			return nil, fmt.Errorf("loading cache and downloading model: %w", err)
+	if cacheErr == nil {
+		if cacheData, err := readCacheFile(cacheDir, urlhash); err == nil && hashString(cacheData) == wantHash {
+			return cacheData, nil
 		}
+	}
 
-		if hashString(cacheData) != wantHash {
-			return nil, fmt.Errorf("downloaded model hash mismatch")
-		}
+	cacheData, err := downloadModelFile(url)
+	if err != nil {
+		return nil, fmt.Errorf("loading cache and downloading model: %w", err)
+	}
 
-		err = os.MkdirAll(cacheDir, 0770)
-		if err != nil {
-			return nil, fmt.Errorf("creating cache dir: %w", err)
-		}
-		err = os.WriteFile(cachePath, cacheData, 0660)
-		if err != nil {
+	if hashString(cacheData) != wantHash {
+		return nil, fmt.Errorf("downloaded model hash mismatch")
+	}
+
+	if cacheErr == nil {
+		if err := writeCacheFile(cacheDir, urlhash, cacheData); err != nil {
 			return nil, fmt.Errorf("writing cache file: %w", err)
 		}
 	}

@@ -40,6 +40,10 @@ type Agent struct {
 	BaseEnvironment *BaseEnvironment `json:"base_environment,omitzero"`
 	// Agent description for developers to quickly read and understand.
 	Description *string `json:"description,omitzero"`
+	// Input only. The environment to provision for the agent on create: either an environment definition, or the ID of an existing environment to copy. Not returned; read the provisioned environment from `environment_id`. Cannot be changed after create.
+	Environment *AgentEnvironment `json:"environment,omitzero"`
+	// Output only. ID of the environment provisioned for this agent at create time. Interactions with the agent run in this environment. Ignored if set on create. To start from a copy of an existing environment, set `environment` to its ID instead. Cannot be changed after create.
+	EnvironmentID *string `json:"environment_id,omitzero"`
 	// The unique identifier for the agent.
 	ID *string `json:"id,omitzero"`
 	// System instruction for the agent.
@@ -88,6 +92,20 @@ func (a *Agent) GetDescription() *string {
 		return nil
 	}
 	return a.Description
+}
+
+func (a *Agent) GetEnvironment() *AgentEnvironment {
+	if a == nil {
+		return nil
+	}
+	return a.Environment
+}
+
+func (a *Agent) GetEnvironmentID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.EnvironmentID
 }
 
 func (a *Agent) GetID() *string {

@@ -1091,6 +1091,19 @@ const (
 	ImageTaskSvgLayering ImageTask = "SVG_LAYERING"
 )
 
+// Request-level prefix caching mode.
+// Omitting `cache_control` applies the project or platform default. This enum is
+// not supported in Gemini platform.
+type RequestCacheControlMode string
+
+const (
+	// Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided
+	// on the request.
+	RequestCacheControlModeUnspecified RequestCacheControlMode = "MODE_UNSPECIFIED"
+	// Disables all cache writes for this request while still allowing cached-read lookups.
+	RequestCacheControlModeOff RequestCacheControlMode = "OFF"
+)
+
 // Enum representing the Gemini platform embedding API to use.
 type EmbeddingAPIType string
 
@@ -3169,6 +3182,14 @@ type GenerationOutputConfig struct {
 	OutputURIPrefix string `json:"outputUriPrefix,omitempty"`
 }
 
+// Request-level prefix caching controls.
+// This data type is not supported in Gemini platform.
+type RequestCacheControl struct {
+	// Optional. Required. Request-level prefix caching mode. Omitting `cache_control` applies
+	// the project or platform default.
+	Mode RequestCacheControlMode `json:"mode,omitempty"`
+}
+
 // The configuration for automated routing. When automated routing is specified, the
 // routing will be determined by the pretrained routing model and customer provided
 // model routing preference. This data type is not supported in Gemini API.
@@ -3457,6 +3478,10 @@ type GenerateContentConfig struct {
 	// takes precedence over the project-level logging config. This field is not
 	// supported in Gemini platform.
 	Store *bool `json:"store,omitempty"`
+	// Optional. Request-level prefix caching controls. When omitted, the project or
+	// platform default applies. Cannot be combined with `cached_content` unless
+	// `mode` is `OFF`. This field is not supported in Gemini platform.
+	CacheControl *RequestCacheControl `json:"cacheControl,omitempty"`
 }
 
 func (c GenerateContentConfig) ToGenerationConfig(backend Backend) (*GenerationConfig, error) {

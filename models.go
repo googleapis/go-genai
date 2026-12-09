@@ -1371,6 +1371,11 @@ func generateContentConfigToMldev(ac *InternalAPIClient, fromObject map[string]a
 		InternalSetValueByPath(parentObject, []string{"store"}, fromStore)
 	}
 
+	fromCacheControl := InternalGetValueByPath(fromObject, []string{"cacheControl"})
+	if fromCacheControl != nil {
+		InternalSetValueByPath(parentObject, []string{"cacheControl"}, fromCacheControl)
+	}
+
 	return toObject, nil
 }
 
@@ -1603,6 +1608,10 @@ func generateContentConfigToVertex(ac *InternalAPIClient, fromObject map[string]
 
 	if InternalGetValueByPath(fromObject, []string{"store"}) != nil {
 		return nil, fmt.Errorf("store parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
+	}
+
+	if InternalGetValueByPath(fromObject, []string{"cacheControl"}) != nil {
+		return nil, fmt.Errorf("cacheControl parameter is only supported in Gemini Developer API mode, not in Gemini Enterprise Agent Platform mode.")
 	}
 
 	return toObject, nil

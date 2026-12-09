@@ -190,6 +190,153 @@ func (u InteractionAgentConfig) MarshalJSON() ([]byte, error) {
 	return nil, errors.New("could not marshal union type InteractionAgentConfig: all fields are null")
 }
 
+type InteractionCacheControlEnum string
+
+const (
+	InteractionCacheControlEnumOff InteractionCacheControlEnum = "off"
+)
+
+func (e InteractionCacheControlEnum) ToPointer() *InteractionCacheControlEnum {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *InteractionCacheControlEnum) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "off":
+			return true
+		}
+	}
+	return false
+}
+
+type InteractionCacheControlType string
+
+const (
+	InteractionCacheControlTypeRequestCacheControl         InteractionCacheControlType = "RequestCacheControl"
+	InteractionCacheControlTypeInteractionCacheControlEnum InteractionCacheControlType = "InteractionCacheControlEnum"
+	InteractionCacheControlTypeUnknown                     InteractionCacheControlType = "Unknown"
+)
+
+// InteractionCacheControl - Input only. Request-level prefix caching controls for this turn. When omitted, the
+// project or platform default applies. Not stored or inherited across
+// `previous_interaction_id` turns.
+type InteractionCacheControl struct {
+	RequestCacheControl         *RequestCacheControl         `queryParam:"inline" union:"member"`
+	InteractionCacheControlEnum *InteractionCacheControlEnum `queryParam:"inline" union:"member"`
+	UnknownRaw                  json.RawMessage              `json:"-" union:"unknown"`
+
+	Type InteractionCacheControlType
+}
+
+type InteractionCacheControlMember interface {
+	RequestCacheControl | InteractionCacheControlEnum
+}
+
+func NewInteractionCacheControl[T InteractionCacheControlMember](val T) InteractionCacheControl {
+	switch v := any(val).(type) {
+	case RequestCacheControl:
+		return InteractionCacheControl{
+			RequestCacheControl: &v,
+			Type:                InteractionCacheControlTypeRequestCacheControl,
+		}
+	case InteractionCacheControlEnum:
+		return InteractionCacheControl{
+			InteractionCacheControlEnum: &v,
+			Type:                        InteractionCacheControlTypeInteractionCacheControlEnum,
+		}
+	}
+	panic(fmt.Sprintf("unreachable: %T is not a member of union InteractionCacheControl", val))
+}
+func NewInteractionCacheControlUnknown(raw json.RawMessage) InteractionCacheControl {
+	return InteractionCacheControl{
+		UnknownRaw: raw,
+		Type:       InteractionCacheControlTypeUnknown,
+	}
+}
+
+func (u InteractionCacheControl) GetUnknownRaw() json.RawMessage {
+	return u.UnknownRaw
+}
+
+func (u InteractionCacheControl) IsUnknown() bool {
+	return u.Type == InteractionCacheControlTypeUnknown
+}
+
+func (u *InteractionCacheControl) UnmarshalJSON(data []byte) error {
+	*u = InteractionCacheControl{}
+
+	var candidates []utils.UnionCandidate
+
+	// Collect all valid candidates
+	var requestCacheControl RequestCacheControl = RequestCacheControl{}
+	if err := utils.UnmarshalJSON(data, &requestCacheControl, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  InteractionCacheControlTypeRequestCacheControl,
+			Value: &requestCacheControl,
+		})
+	}
+
+	var interactionCacheControlEnum InteractionCacheControlEnum = InteractionCacheControlEnum("")
+	if err := utils.UnmarshalJSON(data, &interactionCacheControlEnum, "", true, nil); err == nil {
+		candidates = append(candidates, utils.UnionCandidate{
+			Type:  InteractionCacheControlTypeInteractionCacheControlEnum,
+			Value: &interactionCacheControlEnum,
+		})
+	}
+
+	if len(candidates) == 0 {
+		if !json.Valid(data) {
+			return fmt.Errorf("could not unmarshal `%s` into any supported union types for InteractionCacheControl", string(data))
+		}
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = InteractionCacheControlTypeUnknown
+		return nil
+	}
+
+	// Pick the best candidate using multi-stage filtering
+	best := utils.PickBestUnionCandidate(candidates, data)
+	if best == nil {
+		u.UnknownRaw = json.RawMessage(data)
+		u.Type = InteractionCacheControlTypeUnknown
+		return nil
+	}
+
+	// Set the union type and value based on the best candidate
+	u.Type = best.Type.(InteractionCacheControlType)
+	switch best.Type {
+	case InteractionCacheControlTypeRequestCacheControl:
+		u.RequestCacheControl = best.Value.(*RequestCacheControl)
+		return nil
+	case InteractionCacheControlTypeInteractionCacheControlEnum:
+		u.InteractionCacheControlEnum = best.Value.(*InteractionCacheControlEnum)
+		return nil
+	}
+
+	if !json.Valid(data) {
+		return fmt.Errorf("could not unmarshal `%s` into any supported union types for InteractionCacheControl", string(data))
+	}
+	u.UnknownRaw = json.RawMessage(data)
+	u.Type = InteractionCacheControlTypeUnknown
+	return nil
+}
+
+func (u InteractionCacheControl) MarshalJSON() ([]byte, error) {
+	if u.RequestCacheControl != nil {
+		return utils.MarshalJSON(u.RequestCacheControl, "", true)
+	}
+
+	if u.InteractionCacheControlEnum != nil {
+		return utils.MarshalJSON(u.InteractionCacheControlEnum, "", true)
+	}
+
+	if u.UnknownRaw != nil {
+		return json.RawMessage(u.UnknownRaw), nil
+	}
+	return nil, errors.New("could not marshal union type InteractionCacheControl: all fields are null")
+}
+
 type InteractionEnvironmentType string
 
 const (
@@ -477,6 +624,10 @@ type Interaction struct {
 	Agent *AgentOption `json:"agent,omitzero"`
 	// Configuration parameters for the agent interaction.
 	AgentConfig *InteractionAgentConfig `json:"agent_config,omitzero"`
+	// Input only. Request-level prefix caching controls for this turn. When omitted, the
+	// project or platform default applies. Not stored or inherited across
+	// `previous_interaction_id` turns.
+	CacheControl *InteractionCacheControl `json:"cache_control,omitzero"`
 	// The name of the cached content used as context to serve the prediction. Note: only used in explicit caching, where users can have control over caching (e.g. what content to cache) and enjoy guaranteed cost savings. Format: cachedContents/{cachedContent}
 	//
 	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
@@ -612,6 +763,13 @@ func (i *Interaction) GetAgentConfigDynamic() *DynamicAgentConfig {
 		return v.DynamicAgentConfig
 	}
 	return nil
+}
+
+func (i *Interaction) GetCacheControl() *InteractionCacheControl {
+	if i == nil {
+		return nil
+	}
+	return i.CacheControl
 }
 
 func (i *Interaction) GetCachedContent() *string {

@@ -53,17 +53,19 @@ const (
 	SpreadsheetMetadataContentLayerVisual SpreadsheetMetadataContentLayer = "VISUAL"
 )
 
-// How the model processes this part's media for understanding. Only meaningful for
-// video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore
-// this field.
+// The strategy used by the model to process this part's media. This field is only meaningful
+// for video parts (`inline_data` or `file_data` with a video MIME type). Non-video
+// parts ignore this field.
 type MediaProcessing string
 
 const (
-	// Defaults to model-specific processing.
+	// Default value. The model uses its specific default processing strategy.
 	MediaProcessingUnspecified MediaProcessing = "MEDIA_PROCESSING_UNSPECIFIED"
-	// Fixed-rate frame extraction. All frames placed in context.
+	// Fixed-rate frame extraction. The model extracts frames at a fixed rate and places
+	// all of them into the context.
 	MediaProcessingStatic MediaProcessing = "STATIC"
-	// Model-driven dynamic navigation. Recommended for most use cases.
+	// Model-driven dynamic navigation. The model dynamically navigates the media. This
+	// is recommended for most use cases.
 	MediaProcessingAgentic MediaProcessing = "AGENTIC"
 )
 
@@ -1739,9 +1741,9 @@ type FunctionResponsePart struct {
 	InlineData *FunctionResponseBlob `json:"inlineData,omitempty"`
 	// URI based data.
 	FileData *FunctionResponseFileData `json:"fileData,omitempty"`
-	// Optional. Processes this part's media for understanding. Only meaningful for video
-	// parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this
-	// field.
+	// Optional. The strategy used by the model to process this part's media. This field
+	// is only meaningful for video parts (`inline_data` or `file_data` with a video MIME
+	// type). Non-video parts ignore this field.
 	MediaProcessing MediaProcessing `json:"mediaProcessing,omitempty"`
 	// Optional. Media resolution for the input media.
 	MediaResolution *PartMediaResolution `json:"mediaResolution,omitempty"`
@@ -1983,9 +1985,9 @@ type Part struct {
 	PartMetadata map[string]any `json:"partMetadata,omitempty"`
 	// Optional. Output only. The transcription of the audio part.
 	AudioTranscription *Transcription `json:"audioTranscription,omitempty"`
-	// Optional. How the model processes this part's media for understanding. Only meaningful
-	// for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore
-	// this field.
+	// Optional. The strategy used by the model to process this part's media. This field
+	// is only meaningful for video parts (`inline_data` or `file_data` with a video MIME
+	// type). Non-video parts ignore this field.
 	MediaProcessing MediaProcessing `json:"mediaProcessing,omitempty"`
 	// Optional. Extra metadata associated with the part for speech synthesis, such
 	// as speaker and style. Only valid when `Part.data` is set to `text`.

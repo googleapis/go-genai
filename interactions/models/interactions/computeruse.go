@@ -36,6 +36,19 @@ func (e DisabledSafetyPolicy) ToPointer() *DisabledSafetyPolicy {
 	return &e
 }
 
+// DisabledSafetyPolicyValues returns every known DisabledSafetyPolicy value in schema order.
+func DisabledSafetyPolicyValues() []DisabledSafetyPolicy {
+	return []DisabledSafetyPolicy{
+		DisabledSafetyPolicyFinancialTransactions,
+		DisabledSafetyPolicySensitiveDataModification,
+		DisabledSafetyPolicyCommunicationTool,
+		DisabledSafetyPolicyAccountCreation,
+		DisabledSafetyPolicyDataModification,
+		DisabledSafetyPolicyUserConsentManagement,
+		DisabledSafetyPolicyLegalTermsAndAgreements,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *DisabledSafetyPolicy) IsExact() bool {
 	if e != nil {
@@ -58,6 +71,15 @@ const (
 
 func (e EnvironmentEnum) ToPointer() *EnvironmentEnum {
 	return &e
+}
+
+// EnvironmentEnumValues returns every known EnvironmentEnum value in schema order.
+func EnvironmentEnumValues() []EnvironmentEnum {
+	return []EnvironmentEnum{
+		EnvironmentEnumBrowser,
+		EnvironmentEnumMobile,
+		EnvironmentEnumDesktop,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

@@ -35,6 +35,15 @@ const (
 func (e WebhookUpdateState) ToPointer() *WebhookUpdateState {
 	return &e
 }
+
+// WebhookUpdateStateValues returns every known WebhookUpdateState value in schema order.
+func WebhookUpdateStateValues() []WebhookUpdateState {
+	return []WebhookUpdateState{
+		WebhookUpdateStateEnabled,
+		WebhookUpdateStateDisabled,
+		WebhookUpdateStateDisabledDueToFailedDeliveries,
+	}
+}
 func (e *WebhookUpdateState) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -74,6 +83,19 @@ const (
 
 func (e WebhookUpdateSubscribedEvent) ToPointer() *WebhookUpdateSubscribedEvent {
 	return &e
+}
+
+// WebhookUpdateSubscribedEventValues returns every known WebhookUpdateSubscribedEvent value in schema order.
+func WebhookUpdateSubscribedEventValues() []WebhookUpdateSubscribedEvent {
+	return []WebhookUpdateSubscribedEvent{
+		WebhookUpdateSubscribedEventBatchSucceeded,
+		WebhookUpdateSubscribedEventBatchExpired,
+		WebhookUpdateSubscribedEventBatchFailed,
+		WebhookUpdateSubscribedEventInteractionRequiresAction,
+		WebhookUpdateSubscribedEventInteractionCompleted,
+		WebhookUpdateSubscribedEventInteractionFailed,
+		WebhookUpdateSubscribedEventVideoGenerated,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

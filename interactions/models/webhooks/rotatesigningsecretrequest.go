@@ -32,6 +32,14 @@ const (
 func (e RevocationBehavior) ToPointer() *RevocationBehavior {
 	return &e
 }
+
+// RevocationBehaviorValues returns every known RevocationBehavior value in schema order.
+func RevocationBehaviorValues() []RevocationBehavior {
+	return []RevocationBehavior{
+		RevocationBehaviorRevokePreviousSecretsAfterH24,
+		RevocationBehaviorRevokePreviousSecretsImmediately,
+	}
+}
 func (e *RevocationBehavior) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

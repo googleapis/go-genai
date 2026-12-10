@@ -31,6 +31,17 @@ func (e BlockReason) ToPointer() *BlockReason {
 	return &e
 }
 
+// BlockReasonValues returns every known BlockReason value in schema order.
+func BlockReasonValues() []BlockReason {
+	return []BlockReason{
+		BlockReasonSafety,
+		BlockReasonOther,
+		BlockReasonBlocklist,
+		BlockReasonProhibitedContent,
+		BlockReasonImageSafety,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *BlockReason) IsExact() bool {
 	if e != nil {

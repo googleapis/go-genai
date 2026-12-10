@@ -34,6 +34,13 @@ func (e Disabled) ToPointer() *Disabled {
 	return &e
 }
 
+// DisabledValues returns every known Disabled value in schema order.
+func DisabledValues() []Disabled {
+	return []Disabled{
+		DisabledDisabled,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Disabled) IsExact() bool {
 	if e != nil {

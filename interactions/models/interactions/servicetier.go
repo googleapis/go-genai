@@ -29,6 +29,16 @@ func (e ServiceTier) ToPointer() *ServiceTier {
 	return &e
 }
 
+// ServiceTierValues returns every known ServiceTier value in schema order.
+func ServiceTierValues() []ServiceTier {
+	return []ServiceTier{
+		ServiceTierFlex,
+		ServiceTierStandard,
+		ServiceTierPriority,
+		ServiceTierDeferred,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ServiceTier) IsExact() bool {
 	if e != nil {

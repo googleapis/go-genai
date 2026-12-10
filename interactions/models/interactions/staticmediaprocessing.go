@@ -32,6 +32,15 @@ func (e StaticMediaProcessingContentLayer) ToPointer() *StaticMediaProcessingCon
 	return &e
 }
 
+// StaticMediaProcessingContentLayerValues returns every known StaticMediaProcessingContentLayer value in schema order.
+func StaticMediaProcessingContentLayerValues() []StaticMediaProcessingContentLayer {
+	return []StaticMediaProcessingContentLayer{
+		StaticMediaProcessingContentLayerFrames,
+		StaticMediaProcessingContentLayerAudio,
+		StaticMediaProcessingContentLayerTranscript,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *StaticMediaProcessingContentLayer) IsExact() bool {
 	if e != nil {

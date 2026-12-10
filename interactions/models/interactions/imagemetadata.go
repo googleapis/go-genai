@@ -32,6 +32,14 @@ func (e ImageReferenceType) ToPointer() *ImageReferenceType {
 	return &e
 }
 
+// ImageReferenceTypeValues returns every known ImageReferenceType value in schema order.
+func ImageReferenceTypeValues() []ImageReferenceType {
+	return []ImageReferenceType{
+		ImageReferenceTypeBaseImage,
+		ImageReferenceTypeMask,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ImageReferenceType) IsExact() bool {
 	if e != nil {

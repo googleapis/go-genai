@@ -28,6 +28,15 @@ func (e Pitch) ToPointer() *Pitch {
 	return &e
 }
 
+// PitchValues returns every known Pitch value in schema order.
+func PitchValues() []Pitch {
+	return []Pitch{
+		PitchLow,
+		PitchMedium,
+		PitchHigh,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Pitch) IsExact() bool {
 	if e != nil {

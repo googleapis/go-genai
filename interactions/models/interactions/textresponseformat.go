@@ -32,6 +32,14 @@ func (e TextResponseFormatMimeType) ToPointer() *TextResponseFormatMimeType {
 	return &e
 }
 
+// TextResponseFormatMimeTypeValues returns every known TextResponseFormatMimeType value in schema order.
+func TextResponseFormatMimeTypeValues() []TextResponseFormatMimeType {
+	return []TextResponseFormatMimeType{
+		TextResponseFormatMimeTypeApplicationJSON,
+		TextResponseFormatMimeTypeTextPlain,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *TextResponseFormatMimeType) IsExact() bool {
 	if e != nil {

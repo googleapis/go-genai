@@ -39,6 +39,21 @@ func (e InteractionSseEventInteractionStatus) ToPointer() *InteractionSseEventIn
 	return &e
 }
 
+// InteractionSseEventInteractionStatusValues returns every known InteractionSseEventInteractionStatus value in schema order.
+func InteractionSseEventInteractionStatusValues() []InteractionSseEventInteractionStatus {
+	return []InteractionSseEventInteractionStatus{
+		InteractionSseEventInteractionStatusInProgress,
+		InteractionSseEventInteractionStatusRequiresAction,
+		InteractionSseEventInteractionStatusCompleted,
+		InteractionSseEventInteractionStatusFailed,
+		InteractionSseEventInteractionStatusCancelled,
+		InteractionSseEventInteractionStatusIncomplete,
+		InteractionSseEventInteractionStatusBudgetExceeded,
+		InteractionSseEventInteractionStatusQueued,
+		InteractionSseEventInteractionStatusRequiresContinuation,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *InteractionSseEventInteractionStatus) IsExact() bool {
 	if e != nil {

@@ -42,6 +42,25 @@ func (e AudioDeltaMimeType) ToPointer() *AudioDeltaMimeType {
 	return &e
 }
 
+// AudioDeltaMimeTypeValues returns every known AudioDeltaMimeType value in schema order.
+func AudioDeltaMimeTypeValues() []AudioDeltaMimeType {
+	return []AudioDeltaMimeType{
+		AudioDeltaMimeTypeAudioWav,
+		AudioDeltaMimeTypeAudioMp3,
+		AudioDeltaMimeTypeAudioAiff,
+		AudioDeltaMimeTypeAudioAac,
+		AudioDeltaMimeTypeAudioOgg,
+		AudioDeltaMimeTypeAudioFlac,
+		AudioDeltaMimeTypeAudioMpeg,
+		AudioDeltaMimeTypeAudioM4a,
+		AudioDeltaMimeTypeAudioL16,
+		AudioDeltaMimeTypeAudioOpus,
+		AudioDeltaMimeTypeAudioAlaw,
+		AudioDeltaMimeTypeAudioMulaw,
+		AudioDeltaMimeTypeAudioWebm,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AudioDeltaMimeType) IsExact() bool {
 	if e != nil {

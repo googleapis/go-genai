@@ -200,6 +200,13 @@ func (e InteractionCacheControlEnum) ToPointer() *InteractionCacheControlEnum {
 	return &e
 }
 
+// InteractionCacheControlEnumValues returns every known InteractionCacheControlEnum value in schema order.
+func InteractionCacheControlEnumValues() []InteractionCacheControlEnum {
+	return []InteractionCacheControlEnum{
+		InteractionCacheControlEnumOff,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *InteractionCacheControlEnum) IsExact() bool {
 	if e != nil {
@@ -605,6 +612,21 @@ const (
 
 func (e InteractionStatus) ToPointer() *InteractionStatus {
 	return &e
+}
+
+// InteractionStatusValues returns every known InteractionStatus value in schema order.
+func InteractionStatusValues() []InteractionStatus {
+	return []InteractionStatus{
+		InteractionStatusInProgress,
+		InteractionStatusRequiresAction,
+		InteractionStatusCompleted,
+		InteractionStatusFailed,
+		InteractionStatusCancelled,
+		InteractionStatusIncomplete,
+		InteractionStatusBudgetExceeded,
+		InteractionStatusQueued,
+		InteractionStatusRequiresContinuation,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

@@ -28,6 +28,14 @@ func (e EnvironmentMode) ToPointer() *EnvironmentMode {
 	return &e
 }
 
+// EnvironmentModeValues returns every known EnvironmentMode value in schema order.
+func EnvironmentModeValues() []EnvironmentMode {
+	return []EnvironmentMode{
+		EnvironmentModeOnDemand,
+		EnvironmentModeSelfHosted,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *EnvironmentMode) IsExact() bool {
 	if e != nil {

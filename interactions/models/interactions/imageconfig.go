@@ -48,6 +48,26 @@ func (e ImageConfigAspectRatio) ToPointer() *ImageConfigAspectRatio {
 	return &e
 }
 
+// ImageConfigAspectRatioValues returns every known ImageConfigAspectRatio value in schema order.
+func ImageConfigAspectRatioValues() []ImageConfigAspectRatio {
+	return []ImageConfigAspectRatio{
+		ImageConfigAspectRatioEleven,
+		ImageConfigAspectRatioTwentyThree,
+		ImageConfigAspectRatioThirtyTwo,
+		ImageConfigAspectRatioThirtyFour,
+		ImageConfigAspectRatioFortyThree,
+		ImageConfigAspectRatioFortyFive,
+		ImageConfigAspectRatioFiftyFour,
+		ImageConfigAspectRatioNineHundredAndSixteen,
+		ImageConfigAspectRatioOneHundredAndSixtyNine,
+		ImageConfigAspectRatioTwoHundredAndNineteen,
+		ImageConfigAspectRatioEighteen,
+		ImageConfigAspectRatioEightyOne,
+		ImageConfigAspectRatioFourteen,
+		ImageConfigAspectRatioFortyOne,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ImageConfigAspectRatio) IsExact() bool {
 	if e != nil {
@@ -74,6 +94,16 @@ func (e ImageConfigImageSize) ToPointer() *ImageConfigImageSize {
 	return &e
 }
 
+// ImageConfigImageSizeValues returns every known ImageConfigImageSize value in schema order.
+func ImageConfigImageSizeValues() []ImageConfigImageSize {
+	return []ImageConfigImageSize{
+		ImageConfigImageSizeOneK,
+		ImageConfigImageSizeTwoK,
+		ImageConfigImageSizeFourK,
+		ImageConfigImageSizeFiveHundredAndTwelve,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ImageConfigImageSize) IsExact() bool {
 	if e != nil {
@@ -96,6 +126,15 @@ const (
 
 func (e PersonGeneration) ToPointer() *PersonGeneration {
 	return &e
+}
+
+// PersonGenerationValues returns every known PersonGeneration value in schema order.
+func PersonGenerationValues() []PersonGeneration {
+	return []PersonGeneration{
+		PersonGenerationAllowAll,
+		PersonGenerationAllowAdult,
+		PersonGenerationAllowNone,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
@@ -122,6 +161,14 @@ func (e ProminentPeople) ToPointer() *ProminentPeople {
 	return &e
 }
 
+// ProminentPeopleValues returns every known ProminentPeople value in schema order.
+func ProminentPeopleValues() []ProminentPeople {
+	return []ProminentPeople{
+		ProminentPeopleAllow,
+		ProminentPeopleBlock,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ProminentPeople) IsExact() bool {
 	if e != nil {
@@ -144,6 +191,14 @@ const (
 
 func (e ImageConfigTask) ToPointer() *ImageConfigTask {
 	return &e
+}
+
+// ImageConfigTaskValues returns every known ImageConfigTask value in schema order.
+func ImageConfigTaskValues() []ImageConfigTask {
+	return []ImageConfigTask{
+		ImageConfigTaskUpscale,
+		ImageConfigTaskSvgLayering,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

@@ -34,6 +34,16 @@ func (e RetrievalCallStepRetrievalType) ToPointer() *RetrievalCallStepRetrievalT
 	return &e
 }
 
+// RetrievalCallStepRetrievalTypeValues returns every known RetrievalCallStepRetrievalType value in schema order.
+func RetrievalCallStepRetrievalTypeValues() []RetrievalCallStepRetrievalType {
+	return []RetrievalCallStepRetrievalType{
+		RetrievalCallStepRetrievalTypeVertexAiSearch,
+		RetrievalCallStepRetrievalTypeRagStore,
+		RetrievalCallStepRetrievalTypeExaAiSearch,
+		RetrievalCallStepRetrievalTypeParallelAiSearch,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *RetrievalCallStepRetrievalType) IsExact() bool {
 	if e != nil {

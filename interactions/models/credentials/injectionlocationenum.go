@@ -32,6 +32,15 @@ const (
 func (e InjectionLocationEnum) ToPointer() *InjectionLocationEnum {
 	return &e
 }
+
+// InjectionLocationEnumValues returns every known InjectionLocationEnum value in schema order.
+func InjectionLocationEnumValues() []InjectionLocationEnum {
+	return []InjectionLocationEnum{
+		InjectionLocationEnumHeader,
+		InjectionLocationEnumQuery,
+		InjectionLocationEnumBody,
+	}
+}
 func (e *InjectionLocationEnum) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

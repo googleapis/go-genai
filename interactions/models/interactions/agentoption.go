@@ -34,6 +34,16 @@ func (e AgentOption) ToPointer() *AgentOption {
 	return &e
 }
 
+// AgentOptionValues returns every known AgentOption value in schema order.
+func AgentOptionValues() []AgentOption {
+	return []AgentOption{
+		AgentOptionDeepResearchPreview042026,
+		AgentOptionDeepResearchMaxPreview042026,
+		AgentOptionAntigravityPreview052026,
+		AgentOptionAntigravityPreview092026,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AgentOption) IsExact() bool {
 	if e != nil {

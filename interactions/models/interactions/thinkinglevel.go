@@ -30,6 +30,17 @@ func (e ThinkingLevel) ToPointer() *ThinkingLevel {
 	return &e
 }
 
+// ThinkingLevelValues returns every known ThinkingLevel value in schema order.
+func ThinkingLevelValues() []ThinkingLevel {
+	return []ThinkingLevel{
+		ThinkingLevelMinimal,
+		ThinkingLevelLow,
+		ThinkingLevelMedium,
+		ThinkingLevelHigh,
+		ThinkingLevelXhigh,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *ThinkingLevel) IsExact() bool {
 	if e != nil {

@@ -34,6 +34,16 @@ func (e RetrievalCallDeltaRetrievalType) ToPointer() *RetrievalCallDeltaRetrieva
 	return &e
 }
 
+// RetrievalCallDeltaRetrievalTypeValues returns every known RetrievalCallDeltaRetrievalType value in schema order.
+func RetrievalCallDeltaRetrievalTypeValues() []RetrievalCallDeltaRetrievalType {
+	return []RetrievalCallDeltaRetrievalType{
+		RetrievalCallDeltaRetrievalTypeVertexAiSearch,
+		RetrievalCallDeltaRetrievalTypeRagStore,
+		RetrievalCallDeltaRetrievalTypeExaAiSearch,
+		RetrievalCallDeltaRetrievalTypeParallelAiSearch,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *RetrievalCallDeltaRetrievalType) IsExact() bool {
 	if e != nil {

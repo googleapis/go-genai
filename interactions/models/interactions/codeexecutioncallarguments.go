@@ -32,6 +32,14 @@ func (e Language) ToPointer() *Language {
 	return &e
 }
 
+// LanguageValues returns every known Language value in schema order.
+func LanguageValues() []Language {
+	return []Language{
+		LanguagePython,
+		LanguageBash,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Language) IsExact() bool {
 	if e != nil {

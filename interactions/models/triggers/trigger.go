@@ -36,6 +36,15 @@ func (e TriggerStatus) ToPointer() *TriggerStatus {
 	return &e
 }
 
+// TriggerStatusValues returns every known TriggerStatus value in schema order.
+func TriggerStatusValues() []TriggerStatus {
+	return []TriggerStatus{
+		TriggerStatusActive,
+		TriggerStatusPaused,
+		TriggerStatusError,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *TriggerStatus) IsExact() bool {
 	if e != nil {

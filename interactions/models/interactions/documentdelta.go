@@ -41,6 +41,24 @@ func (e DocumentDeltaMimeType) ToPointer() *DocumentDeltaMimeType {
 	return &e
 }
 
+// DocumentDeltaMimeTypeValues returns every known DocumentDeltaMimeType value in schema order.
+func DocumentDeltaMimeTypeValues() []DocumentDeltaMimeType {
+	return []DocumentDeltaMimeType{
+		DocumentDeltaMimeTypeApplicationPdf,
+		DocumentDeltaMimeTypeTextCsv,
+		DocumentDeltaMimeTypeApplicationVndOpenxmlformatsOfficedocumentPresentationmlPresentation,
+		DocumentDeltaMimeTypeApplicationVndMsPowerpoint,
+		DocumentDeltaMimeTypeApplicationVndOasisOpendocumentPresentation,
+		DocumentDeltaMimeTypeApplicationVndOpenxmlformatsOfficedocumentWordprocessingmlDocument,
+		DocumentDeltaMimeTypeApplicationMsword,
+		DocumentDeltaMimeTypeApplicationVndOpenxmlformatsOfficedocumentWordprocessingmlTemplate,
+		DocumentDeltaMimeTypeApplicationVndOasisOpendocumentText,
+		DocumentDeltaMimeTypeApplicationVndOpenxmlformatsOfficedocumentSpreadsheetmlSheet,
+		DocumentDeltaMimeTypeApplicationVndMsExcel,
+		DocumentDeltaMimeTypeApplicationVndOasisOpendocumentSpreadsheet,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *DocumentDeltaMimeType) IsExact() bool {
 	if e != nil {

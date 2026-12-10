@@ -47,6 +47,25 @@ func (e AudioContentMimeType) ToPointer() *AudioContentMimeType {
 	return &e
 }
 
+// AudioContentMimeTypeValues returns every known AudioContentMimeType value in schema order.
+func AudioContentMimeTypeValues() []AudioContentMimeType {
+	return []AudioContentMimeType{
+		AudioContentMimeTypeAudioWav,
+		AudioContentMimeTypeAudioMp3,
+		AudioContentMimeTypeAudioAiff,
+		AudioContentMimeTypeAudioAac,
+		AudioContentMimeTypeAudioOgg,
+		AudioContentMimeTypeAudioFlac,
+		AudioContentMimeTypeAudioMpeg,
+		AudioContentMimeTypeAudioM4a,
+		AudioContentMimeTypeAudioL16,
+		AudioContentMimeTypeAudioOpus,
+		AudioContentMimeTypeAudioAlaw,
+		AudioContentMimeTypeAudioMulaw,
+		AudioContentMimeTypeAudioWebm,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AudioContentMimeType) IsExact() bool {
 	if e != nil {
@@ -66,6 +85,13 @@ const (
 
 func (e AudioProcessingEnum) ToPointer() *AudioProcessingEnum {
 	return &e
+}
+
+// AudioProcessingEnumValues returns every known AudioProcessingEnum value in schema order.
+func AudioProcessingEnumValues() []AudioProcessingEnum {
+	return []AudioProcessingEnum{
+		AudioProcessingEnumStatic,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

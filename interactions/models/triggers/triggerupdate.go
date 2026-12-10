@@ -33,6 +33,15 @@ const (
 func (e TriggerUpdateStatus) ToPointer() *TriggerUpdateStatus {
 	return &e
 }
+
+// TriggerUpdateStatusValues returns every known TriggerUpdateStatus value in schema order.
+func TriggerUpdateStatusValues() []TriggerUpdateStatus {
+	return []TriggerUpdateStatus{
+		TriggerUpdateStatusActive,
+		TriggerUpdateStatusPaused,
+		TriggerUpdateStatusError,
+	}
+}
 func (e *TriggerUpdateStatus) UnmarshalJSON(data []byte) error {
 	var v string
 	if err := json.Unmarshal(data, &v); err != nil {

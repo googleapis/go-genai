@@ -106,6 +106,52 @@ func (e Model) ToPointer() *Model {
 	return &e
 }
 
+// ModelValues returns every known Model value in schema order.
+func ModelValues() []Model {
+	return []Model{
+		ModelGemma426bA4bIt,
+		ModelGemma431bIt,
+		ModelGeminiFlashLatest,
+		ModelGeminiFlashLiteLatest,
+		ModelGeminiProLatest,
+		ModelGemini25Flash,
+		ModelGemini25Pro,
+		ModelGemini25FlashLite,
+		ModelGemini35FlashLite,
+		ModelGemini25FlashImage,
+		ModelGemini3FlashPreview,
+		ModelGemini31ProPreview,
+		ModelGemini31ProPreviewCustomtools,
+		ModelGemini31FlashLite,
+		ModelGemini31FlashLiteImage,
+		ModelGemini3ProImage,
+		ModelNanoBananaProPreview,
+		ModelGemini31FlashImage,
+		ModelGeminiNanoBanana21,
+		ModelGeminiNanoBanana3,
+		ModelGemini31FlashTtsPreview,
+		ModelGemini35Flash,
+		ModelGemini36Flash,
+		ModelGemini37Flash,
+		ModelGemini38Flash,
+		ModelGemini4Argon,
+		ModelGemini4Carbon,
+		ModelGemini4Hydrogen,
+		ModelGemini4Neon,
+		ModelGemini38FlashTts,
+		ModelGemini38FlashLiteTts,
+		ModelGemini35Transcribe,
+		ModelLyria3ClipPreview,
+		ModelLyria3ProPreview,
+		ModelGeminiRoboticsEr16Preview,
+		ModelGeminiRoboticsEr2Preview,
+		ModelLyria35,
+		ModelGeminiOmni12Flash,
+		ModelGeminiOmni11Flash,
+		ModelGeminiOmniFlashPreview,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *Model) IsExact() bool {
 	if e != nil {

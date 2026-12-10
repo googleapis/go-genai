@@ -32,6 +32,14 @@ func (e AudioResponseFormatDelivery) ToPointer() *AudioResponseFormatDelivery {
 	return &e
 }
 
+// AudioResponseFormatDeliveryValues returns every known AudioResponseFormatDelivery value in schema order.
+func AudioResponseFormatDeliveryValues() []AudioResponseFormatDelivery {
+	return []AudioResponseFormatDelivery{
+		AudioResponseFormatDeliveryInline,
+		AudioResponseFormatDeliveryURI,
+	}
+}
+
 // IsExact returns true if the value matches a known enum value, false otherwise.
 func (e *AudioResponseFormatDelivery) IsExact() bool {
 	if e != nil {
@@ -57,6 +65,18 @@ const (
 
 func (e AudioResponseFormatMimeType) ToPointer() *AudioResponseFormatMimeType {
 	return &e
+}
+
+// AudioResponseFormatMimeTypeValues returns every known AudioResponseFormatMimeType value in schema order.
+func AudioResponseFormatMimeTypeValues() []AudioResponseFormatMimeType {
+	return []AudioResponseFormatMimeType{
+		AudioResponseFormatMimeTypeAudioMp3,
+		AudioResponseFormatMimeTypeAudioOggOpus,
+		AudioResponseFormatMimeTypeAudioL16,
+		AudioResponseFormatMimeTypeAudioWav,
+		AudioResponseFormatMimeTypeAudioAlaw,
+		AudioResponseFormatMimeTypeAudioMulaw,
+	}
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.

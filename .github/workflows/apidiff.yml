@@ -2,6 +2,7 @@
 name: apidiff
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 permissions:
   contents: read
   pull-requests: write
@@ -13,14 +14,14 @@ jobs:
         contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       with:
         ref: main
     - name: Get main commit
       id: main
       run: echo "hash=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
-    - uses: actions/checkout@v4
-    - uses: actions/setup-go@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
       with:
         go-version: '1.25.x'
     - name: Get changed directories
@@ -44,38 +45,41 @@ jobs:
   apidiff:
     needs: scan_changes
     runs-on: ubuntu-latest
-    if: ${{ !needs.scan_changes.outputs.skip && !contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
-    continue-on-error: true
+    if: ${{ github.repository == 'googleapis/go-genai' && !needs.scan_changes.outputs.skip }}
     permissions:
       contents: read
       pull-requests: write
     steps:
-    - uses: actions/setup-go@v5
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
       with:
         go-version: '1.26.x'
     - name: Install latest apidiff
       run: go install golang.org/x/exp/cmd/apidiff@latest
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       with:
-        ref: main
+        ref: ${{ github.event.pull_request.base.sha }}
     - name: Create baseline
       id: baseline
+      env:
+        CHANGED_DIR: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
       run: |
-        export CHANGED=${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
-        echo pkg="${CHANGED//\//_}_pkg.main" >> $GITHUB_OUTPUT
+        echo "pkg=${CHANGED_DIR//\//_}_pkg.main" >> "$GITHUB_OUTPUT"
     - name: Create Go package baseline
-      run: cd ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }} && apidiff -m -w ${{ steps.baseline.outputs.pkg }} .
+      env:
+        CHANGED_DIR: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
+        BASELINE_PKG: ${{ steps.baseline.outputs.pkg }}
+      run: cd "$CHANGED_DIR" && apidiff -m -w "$BASELINE_PKG" .
     - name: Upload baseline package data
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: ${{ steps.baseline.outputs.pkg }}
         path: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}/${{ steps.baseline.outputs.pkg }}
         retention-days: 1
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
     - name: Wait for artifact indexing
       run: sleep 5
     - name: Download baseline package data
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       with:
         name: ${{ steps.baseline.outputs.pkg }}
         path: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
@@ -84,9 +88,16 @@ jobs:
       # likely a new method added to the gRPC client stub interface, which is
       # non-breaking.
       env:
+        CHANGED_DIR: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
+        BASELINE_PKG: ${{ steps.baseline.outputs.pkg }}
         PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_BODY: ${{ github.event.pull_request.body }}
+        HAS_BREAKING_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
+        IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
       run: |
-        cd ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }} && apidiff -m -incompatible ${{ steps.baseline.outputs.pkg }} . > diff.txt
+        cd "$CHANGED_DIR"
+        apidiff -m -incompatible "$BASELINE_PKG" . > diff.txt
         if [[ "$PR_HEAD_REF" == owl-bot-copy ]]; then
           sed -i '/: added/d' ./diff.txt
         fi
@@ -98,7 +109,19 @@ jobs:
         sed -i '/ToolComputerUse: removed/d' ./diff.txt
         sed -i '/DistillationHyperParameters.LearningRateMultiplier: changed from float64 to float32/d' ./diff.txt
         sed -i '/AudioTranscriptionConfig.AdaptationPhrases: removed/d' ./diff.txt
-        cat diff.txt && ! [ -s diff.txt ]
+        if [ -s diff.txt ]; then
+          cat diff.txt
+          if [ "$HAS_BREAKING_LABEL" = "true" ] || \
+             { [ "$IS_SAME_REPO" = "true" ] && { \
+               printf '%s\n' "$PR_TITLE" | grep -qE '^[a-z]+(\([^)]+\))?!:' || \
+               printf '%s\n' "$PR_BODY" | grep -qE '^[[:space:]]*(BREAKING[ -]CHANGE|ALLOW_BREAKING_API):[[:space:]]*[^[:space:]]'; \
+             }; }; then
+            echo "Breaking Go API changes explicitly allowed via PR label or same-repo breaking-change marker."
+            exit 0
+          fi
+          echo "::error::Incompatible Go API changes detected. Fix the breaking change, or explicitly opt in with the 'breaking change allowed' label (same-repo/Copybara PRs may also use feat!: / BREAKING CHANGE: / ALLOW_BREAKING_API: <reason>)."
+          exit 1
+        fi
     # TODO(b/425394445): figure out how to solve permission issue.
     # - name: Add breaking change label
     #   if: ${{ failure() && !github.event.pull_request.head.repo.fork }}

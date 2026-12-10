@@ -35,8 +35,6 @@ const (
 	DocumentMetadataContentLayerUnspecified DocumentMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
 	// Rendered page images.
 	DocumentMetadataContentLayerPageImage DocumentMetadataContentLayer = "PAGE_IMAGE"
-	// Extracted page text.
-	DocumentMetadataContentLayerPageText DocumentMetadataContentLayer = "PAGE_TEXT"
 )
 
 // SpreadsheetMetadataContentLayer

@@ -1564,3 +1564,66 @@ func TestAPIErrorMessageFromBody(t *testing.T) {
 		})
 	}
 }
+
+func TestEnvironmentsFilesPathTraversalRejected(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected HTTP request for invalid input: %s %s", r.Method, r.URL.String())
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer ts.Close()
+
+	client := gaos.New(
+		gaos.WithServerURL(ts.URL),
+		gaos.WithSecurity(components.Security{
+			APIKey: gaos.String("dummy_key"),
+		}),
+	)
+
+	invalidCases := []struct {
+		env  string
+		path string
+	}{
+		{"env_123", "../../models"},
+		{"env_123", "src/../../../v1beta/files"},
+		{"env_123", "src/%2e%2e/secret"},
+		{"env_123", "src/..;foo/bar"},
+		{"env_123", `src\..\secret`},
+		{"env_123", "src/main.py?extra=1"},
+		{"env_123", "src/main.py#frag"},
+		{"env_123", "src/{api_version}/main.py"},
+		{"env_123", "src/main.py\n"},
+		{"env_123", "src//main.py"},
+		{"env_123", "src/./main.py"},
+		{"env_123", "src/"},
+		{"env_123", "/"},
+		{"env_123", ""},
+		{"", "src/main.py"},
+		{"environments/", "src/main.py"},
+		{"../other", "src/main.py"},
+		{"..;foo", "src/main.py"},
+		{"env_123/extra", "src/main.py"},
+		{"env_123?x=1", "src/main.py"},
+		{"{path}", "src/main.py"},
+		{"env\n1", "src/main.py"},
+	}
+
+	ctx := context.Background()
+	for _, tc := range invalidCases {
+		if _, err := client.Environments.Files.Download(ctx, tc.env, tc.path); err == nil {
+			t.Errorf("Download(%q, %q) expected error, got nil", tc.env, tc.path)
+		}
+		if _, err := client.Environments.Files.DownloadStream(ctx, tc.env, tc.path); err == nil {
+			t.Errorf("DownloadStream(%q, %q) expected error, got nil", tc.env, tc.path)
+		}
+		if _, err := client.Environments.Files.Upload(ctx, operations.UploadEnvironmentFileRequest{
+			Environment: tc.env,
+			Path:        tc.path,
+			Content:     []byte("data"),
+		}); err == nil {
+			t.Errorf("Upload(%q, %q) expected error, got nil", tc.env, tc.path)
+		}
+		if _, err := client.Environments.Files.UploadBytes(ctx, tc.env, tc.path, []byte("data")); err == nil {
+			t.Errorf("UploadBytes(%q, %q) expected error, got nil", tc.env, tc.path)
+		}
+	}
+}

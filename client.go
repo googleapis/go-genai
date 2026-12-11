@@ -64,8 +64,12 @@ type Client struct {
 	// Webhooks provides access to the Webhooks service.
 	Webhooks *interactions.Webhooks
 	// Agents provides access to the Agents service.
+	//
+	// Experimental: This field is experimental and may change in future versions.
 	Agents *interactions.Agents
 	// Credentials provides access to the Credentials service.
+	//
+	// Experimental: This field is experimental and may change in future versions.
 	Credentials *interactions.Credentials
 	// Environments provides access to the Environments service.
 	//

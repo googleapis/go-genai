@@ -295,6 +295,32 @@ func InternalFormatMap(template string, variables map[string]any) (string, error
 	return formatMap(template, variables)
 }
 
+func validateURLPathParameter(paramName, value string) error {
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if c <= 0x20 || c == 0x7f || c == '?' || c == '#' || c == '&' || c == '\\' || c == '{' || c == '}' {
+			return fmt.Errorf("invalid URL path parameter %q: contains disallowed character", paramName)
+		}
+	}
+	lower := strings.ToLower(value)
+	for _, seq := range []string{"%2f", "%5c", "%3f", "%23", "%00", "%25"} {
+		if strings.Contains(lower, seq) {
+			return fmt.Errorf("invalid URL path parameter %q: contains disallowed percent-encoded sequence", paramName)
+		}
+	}
+	for _, segment := range strings.Split(lower, "/") {
+		baseSegment := segment
+		if idx := strings.IndexByte(segment, ';'); idx >= 0 {
+			baseSegment = segment[:idx]
+		}
+		normalized := strings.ReplaceAll(baseSegment, "%2e", ".")
+		if normalized == "." || normalized == ".." {
+			return fmt.Errorf("invalid URL path parameter %q: path traversal is not allowed", paramName)
+		}
+	}
+	return nil
+}
+
 func formatMap(template string, variables map[string]any) (string, error) {
 	var buffer bytes.Buffer
 	for i := 0; i < len(template); i++ {
@@ -308,6 +334,9 @@ func formatMap(template string, variables map[string]any) (string, error) {
 				if value, ok := variables[key]; ok {
 					switch val := value.(type) {
 					case string:
+						if err := validateURLPathParameter(key, val); err != nil {
+							return "", err
+						}
 						buffer.WriteString(val)
 					default:
 						return "", errors.New("formatMap: nested interface or unsupported type found")

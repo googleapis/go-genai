@@ -1008,3 +1008,122 @@ func TestUploadUsesClientAPIVersion(t *testing.T) {
 		})
 	}
 }
+
+func TestFileSearchStoresDownloadMedia(t *testing.T) {
+	var lastPath string
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		lastPath = r.URL.RequestURI()
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("media-bytes"))
+	}))
+	defer ts.Close()
+
+	client, err := NewClient(context.Background(), &ClientConfig{
+		Backend:     BackendGeminiAPI,
+		APIKey:      "test-api-key",
+		HTTPOptions: HTTPOptions{BaseURL: ts.URL, APIVersion: "v1beta"},
+		HTTPClient:  ts.Client(),
+	})
+	if err != nil {
+		t.Fatalf("NewClient failed: %v", err)
+	}
+
+	validCases := []struct {
+		uri      string
+		wantPath string
+	}{
+		{
+			uri:      "fileSearchStores/store-1/media/blob-1",
+			wantPath: "/v1beta/fileSearchStores/store-1/media/blob-1?alt=media",
+		},
+		{
+			uri:      "/fileSearchStores/store-1/media/blob-1",
+			wantPath: "/v1beta/fileSearchStores/store-1/media/blob-1?alt=media",
+		},
+		{
+			uri:      "fileSearchStores/store-1/media/genai-api/blobref/abc_123:456.png",
+			wantPath: "/v1beta/fileSearchStores/store-1/media/genai-api/blobref/abc_123:456.png?alt=media",
+		},
+		{
+			uri:      "fileSearchStores/store-1/media/blob..v1.png",
+			wantPath: "/v1beta/fileSearchStores/store-1/media/blob..v1.png?alt=media",
+		},
+		{
+			uri:      "https://example.com/fileSearchStores/store-1/media/blob-1",
+			wantPath: "/v1beta/fileSearchStores/store-1/media/blob-1?alt=media",
+		},
+	}
+
+	for _, tc := range validCases {
+		lastPath = ""
+		got, err := client.FileSearchStores.DownloadMedia(context.Background(), tc.uri, nil)
+		if err != nil {
+			t.Errorf("DownloadMedia(%q) unexpected error: %v", tc.uri, err)
+			continue
+		}
+		if string(got) != "media-bytes" {
+			t.Errorf("DownloadMedia(%q) = %q, want %q", tc.uri, string(got), "media-bytes")
+		}
+		if lastPath != tc.wantPath {
+			t.Errorf("DownloadMedia(%q) requested %q, want %q", tc.uri, lastPath, tc.wantPath)
+		}
+	}
+
+	invalidURIs := []string{
+		"https://example.com/foo/media/../../../../v1beta/models",
+		"fileSearchStores/store-1/media/../../../v1beta/models",
+		"https://example.com/foo/media/%2e%2e/%2e%2e/v1beta/models",
+		"https://example.com/foo/media/%2E%2E/%2E%2E/v1beta/models",
+		"fileSearchStores/store-1/media/.%2e/models",
+		"fileSearchStores/store-1/media/..%2f..%2fv1beta/models",
+		"fileSearchStores/store-1/media/%252e%252e/%252e%252e/models",
+		"fileSearchStores/store-1/media/..%5c..%5cmodels",
+		"fileSearchStores/store-1/media/..\\..\\models",
+		"fileSearchStores/store-1/media/./blob",
+		"fileSearchStores/store-1/media/..",
+		"fileSearchStores/store-1/media/.",
+		"fileSearchStores/store-1/media/..;jsessionid=1/models",
+		"fileSearchStores/store-1/media//blob",
+		"https://example.com//foo/media/bar",
+		"fileSearchStores/store-1/media/",
+		"fileSearchStores/store-1/media",
+		"https://example.com/v1beta/models?x=/media/blob",
+		"fileSearchStores/store-1/media/blob%3Fextra=1",
+		"fileSearchStores/store-1/media/blob%23frag",
+		"file:///foo/media/bar",
+		"//evil.com/foo/media/bar",
+		"",
+	}
+
+	for _, uri := range invalidURIs {
+		lastPath = ""
+		if _, err := client.FileSearchStores.DownloadMedia(context.Background(), uri, nil); err == nil {
+			t.Errorf("DownloadMedia(%q) expected error, got nil", uri)
+		}
+		if lastPath != "" {
+			t.Errorf("DownloadMedia(%q) sent unexpected request to %q", uri, lastPath)
+		}
+	}
+}
+
+func TestTFileNameValidation(t *testing.T) {
+	invalidNames := []string{
+		"",
+		"files/",
+		"..",
+		".",
+		"..;foo",
+		"../models",
+		"files/../models",
+		"files/../models?",
+		"files/abc#frag",
+		"files/%2e%2e/models",
+		"files/a/b",
+		"files/a\\b",
+	}
+	for _, name := range invalidNames {
+		if got, err := tFileName(name); err == nil {
+			t.Errorf("tFileName(%q) = %q, expected error", name, got)
+		}
+	}
+}

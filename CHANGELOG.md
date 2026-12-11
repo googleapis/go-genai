@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.83.0](https://github.com/googleapis/go-genai/compare/v1.82.0...v1.83.0) (2026-12-11)
+
+
+### Features
+
+* sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([669e122](https://github.com/googleapis/go-genai/commit/669e122dbf9ab36952bdcb27b9636103f822b048))
+
+
+### Bug Fixes
+
+* validate URL path parameters in template formatting, Files, and downloadMedia ([5f4fcf0](https://github.com/googleapis/go-genai/commit/5f4fcf05e2d0533830799dcc90796423d662d707))
+
 ## [1.82.0](https://github.com/googleapis/go-genai/compare/v1.81.0...v1.82.0) (2026-12-09)
 
 

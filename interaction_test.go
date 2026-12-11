@@ -1564,3 +1564,80 @@ func TestAPIErrorMessageFromBody(t *testing.T) {
 		})
 	}
 }
+
+func TestInteractionsRecitationCitation(t *testing.T) {
+	startIdx := 0
+	endIdx := 42
+	uri := "https://example.com/repo"
+	license := "Apache-2.0"
+
+	citation := interactions.RecitationCitation{
+		StartIndex: &startIdx,
+		EndIndex:   &endIdx,
+		URI:        &uri,
+		License:    &license,
+	}
+
+	if got := citation.GetStartIndex(); got == nil || *got != startIdx {
+		t.Errorf("GetStartIndex() = %v, want %d", got, startIdx)
+	}
+	if got := citation.GetEndIndex(); got == nil || *got != endIdx {
+		t.Errorf("GetEndIndex() = %v, want %d", got, endIdx)
+	}
+	if got := citation.GetURI(); got == nil || *got != uri {
+		t.Errorf("GetURI() = %v, want %q", got, uri)
+	}
+	if got := citation.GetLicense(); got == nil || *got != license {
+		t.Errorf("GetLicense() = %v, want %q", got, license)
+	}
+	if got := citation.GetType(); got != "recitation_citation" {
+		t.Errorf("GetType() = %q, want %q", got, "recitation_citation")
+	}
+
+	var nilCitation *interactions.RecitationCitation
+	if got := nilCitation.GetStartIndex(); got != nil {
+		t.Errorf("nil.GetStartIndex() = %v, want nil", got)
+	}
+	if got := nilCitation.GetEndIndex(); got != nil {
+		t.Errorf("nil.GetEndIndex() = %v, want nil", got)
+	}
+	if got := nilCitation.GetURI(); got != nil {
+		t.Errorf("nil.GetURI() = %v, want nil", got)
+	}
+	if got := nilCitation.GetLicense(); got != nil {
+		t.Errorf("nil.GetLicense() = %v, want nil", got)
+	}
+
+	annotation := interactions.NewAnnotation(citation)
+	if annotation.Type != interactions.AnnotationTypeRecitationCitation {
+		t.Errorf("Annotation.Type = %q, want %q", annotation.Type, interactions.AnnotationTypeRecitationCitation)
+	}
+
+	data, err := json.Marshal(annotation)
+	if err != nil {
+		t.Fatalf("json.Marshal(annotation) failed: %v", err)
+	}
+
+	var decoded interactions.Annotation
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatalf("json.Unmarshal(annotation) failed: %v", err)
+	}
+	if decoded.Type != interactions.AnnotationTypeRecitationCitation {
+		t.Fatalf("decoded.Type = %q, want %q", decoded.Type, interactions.AnnotationTypeRecitationCitation)
+	}
+	if decoded.RecitationCitation == nil {
+		t.Fatalf("decoded.RecitationCitation is nil")
+	}
+	if got := decoded.RecitationCitation.GetURI(); got == nil || *got != uri {
+		t.Errorf("decoded URI = %v, want %q", got, uri)
+	}
+	if got := decoded.RecitationCitation.GetLicense(); got == nil || *got != license {
+		t.Errorf("decoded License = %v, want %q", got, license)
+	}
+	if got := decoded.RecitationCitation.GetStartIndex(); got == nil || *got != startIdx {
+		t.Errorf("decoded StartIndex = %v, want %d", got, startIdx)
+	}
+	if got := decoded.RecitationCitation.GetEndIndex(); got == nil || *got != endIdx {
+		t.Errorf("decoded EndIndex = %v, want %d", got, endIdx)
+	}
+}

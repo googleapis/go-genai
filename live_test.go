@@ -16,6 +16,7 @@ package genai
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -831,6 +832,66 @@ func TestLiveConnectSDKHeaders(t *testing.T) {
 			}
 			if diff := cmp.Diff(clientHeaders, client.Live.apiClient.clientConfig.HTTPOptions.Headers); diff != "" {
 				t.Errorf("Connect mutated client headers (-before +after):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestLiveConnectHandshakeError(t *testing.T) {
+	ctx := context.Background()
+
+	tests := []struct {
+		desc       string
+		statusCode int
+		body       string
+		want       APIError
+	}{
+		{
+			desc:       "json error body",
+			statusCode: http.StatusTooManyRequests,
+			body:       `{"error":{"code":429,"message":"quota exceeded","status":"RESOURCE_EXHAUSTED"}}`,
+			want:       APIError{Code: 429, Message: "quota exceeded", Status: "RESOURCE_EXHAUSTED"},
+		},
+		{
+			desc:       "plain text body",
+			statusCode: http.StatusServiceUnavailable,
+			body:       "no capacity",
+			want:       APIError{Code: 503, Message: "no capacity", Status: "503 Service Unavailable"},
+		},
+		{
+			desc:       "empty body",
+			statusCode: http.StatusServiceUnavailable,
+			want:       APIError{Code: 503, Status: "503 Service Unavailable"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.desc, func(t *testing.T) {
+			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(tt.statusCode)
+				fmt.Fprint(w, tt.body)
+			}))
+			defer ts.Close()
+
+			client, err := NewClient(ctx, &ClientConfig{
+				Backend:     BackendGeminiAPI,
+				APIKey:      "test-api-key",
+				HTTPOptions: HTTPOptions{BaseURL: "ws" + strings.TrimPrefix(ts.URL, "http")},
+			})
+			if err != nil {
+				t.Fatalf("NewClient failed: %v", err)
+			}
+
+			_, err = client.Live.Connect(ctx, "test-model", nil)
+			if !errors.Is(err, websocket.ErrBadHandshake) {
+				t.Errorf("Connect() error = %v, want websocket.ErrBadHandshake", err)
+			}
+			var apiErr APIError
+			if !errors.As(err, &apiErr) {
+				t.Fatalf("Connect() error = %v, want APIError", err)
+			}
+			if diff := cmp.Diff(tt.want, apiErr); diff != "" {
+				t.Errorf("Connect() APIError mismatch (-want +got):\n%s", diff)
 			}
 		})
 	}

@@ -151,9 +151,7 @@ func (u Input) MarshalJSON() ([]byte, error) {
 type CreateDecisionRequest struct {
 	// Required. Shared input prefix evaluated once across all decision questions.
 	Input Input `json:"input"`
-	// Required. The name of the `Model` to use for evaluating the decisions.
-	//
-	// Format: `models/{model}`.
+	// Required. The name of the `Model` used for evaluating the decisions.
 	Model string `json:"model"`
 	// Required. The decision questions to evaluate, keyed by caller-defined unique question
 	// identifiers (at least 1 question).

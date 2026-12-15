@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.83.0](https://github.com/googleapis/go-genai/compare/v1.82.0...v1.83.0) (2026-12-15)
+
+
+### Features
+
+* add MediaProcessing.AUTO enum value for video processing ([922db3f](https://github.com/googleapis/go-genai/commit/922db3fd9c1d81e1af449d084102aa0aadca0836))
+* **go:** add experimental runtime warning hook and doc comments for agents, credentials, environments, and triggers ([4201c23](https://github.com/googleapis/go-genai/commit/4201c2304e8026d81ba88d84d2d9acdb1cd2078d))
+* **interactions:** update sdk model enum ([3e8ea5f](https://github.com/googleapis/go-genai/commit/3e8ea5f4d1181626fa8d5ae363ccde0cd8ea3e15))
+* sync Speakeasy OpenAPI generator to v2.973.0 and regenerate SDKs ([669e122](https://github.com/googleapis/go-genai/commit/669e122dbf9ab36952bdcb27b9636103f822b048))
+
+
+### Bug Fixes
+
+* **interactions:** omit input-only cache_control from Interaction response models ([f3f42c6](https://github.com/googleapis/go-genai/commit/f3f42c69a184c1d98073c399ae66f9dc365fa71c))
+* preserve ToolCall and ToolResponse parts in Chat history ([eb9bebc](https://github.com/googleapis/go-genai/commit/eb9bebc78cee1ee1f8d5ba5eaaffbd44a0bdd3f4))
+* Report the HTTP status when the Live API WebSocket handshake is rejected ([39ea4d8](https://github.com/googleapis/go-genai/commit/39ea4d818e529997073c07692dac5d8e9cd8ccb5))
+* validate URL path parameters in template formatting, Files, and downloadMedia ([5f4fcf0](https://github.com/googleapis/go-genai/commit/5f4fcf05e2d0533830799dcc90796423d662d707))
+
 ## [1.82.0](https://github.com/googleapis/go-genai/compare/v1.81.0...v1.82.0) (2026-12-09)
 
 

@@ -102,7 +102,7 @@ func TestLiveConnect(t *testing.T) {
 			wantRequestBody: `{"setup":{"generationConfig":{"temperature":0.5},"model":"models/test-model","systemInstruction":{"parts":[{"text":"test instruction"}]},"tools":[{"googleSearch":{}}]}}`,
 		},
 		{
-			desc:   "Fail if multispeaker config.",
+			desc:   "successful connection with multispeaker config mldev",
 			client: mldevClient,
 			config: &LiveConnectConfig{
 				SpeechConfig: &SpeechConfig{
@@ -127,8 +127,32 @@ func TestLiveConnect(t *testing.T) {
 				SystemInstruction: &Content{Parts: []*Part{{Text: "test instruction"}}},
 				Tools:             []*Tool{{GoogleSearch: &GoogleSearch{}}},
 			},
-			wantErr:        true,
-			wantErrMessage: "multiSpeakerVoiceConfig is not supported",
+			wantRequestBody: `{"setup":{"generationConfig":{"speechConfig":{"multiSpeakerVoiceConfig":{"speakerVoiceConfigs":[{"speaker":"Alice","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"kore"}}},{"speaker":"Bob","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"puck"}}}]}},"temperature":0.5},"model":"models/test-model","systemInstruction":{"parts":[{"text":"test instruction"}]},"tools":[{"googleSearch":{}}]}}`,
+		},
+		{
+			desc:   "successful connection with multispeaker config vertex",
+			client: vertexClient,
+			config: &LiveConnectConfig{
+				SpeechConfig: &SpeechConfig{
+					MultiSpeakerVoiceConfig: &MultiSpeakerVoiceConfig{
+						SpeakerVoiceConfigs: []*SpeakerVoiceConfig{
+							{
+								Speaker: "Alice",
+								VoiceConfig: &VoiceConfig{
+									PrebuiltVoiceConfig: &PrebuiltVoiceConfig{VoiceName: "kore"},
+								},
+							},
+							{
+								Speaker: "Bob",
+								VoiceConfig: &VoiceConfig{
+									PrebuiltVoiceConfig: &PrebuiltVoiceConfig{VoiceName: "puck"},
+								},
+							},
+						},
+					},
+				},
+			},
+			wantRequestBody: `{"setup":{"generationConfig":{"speechConfig":{"multiSpeakerVoiceConfig":{"speakerVoiceConfigs":[{"speaker":"Alice","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"kore"}}},{"speaker":"Bob","voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"puck"}}}]}}},"model":"projects/test-project/locations/test-location/publishers/google/models/test-model"}}`,
 		},
 		{
 			desc:            "successful connection with http options mldev",

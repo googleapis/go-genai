@@ -222,9 +222,6 @@ func InternalTLiveSpeechConfig(speechConfig any) (any, error) {
 func tLiveSpeechConfig(speechConfig any) (any, error) {
 	switch config := speechConfig.(type) {
 	case map[string]any:
-		if _, ok := config["multiSpeakerVoiceConfig"]; ok {
-			return nil, fmt.Errorf("multiSpeakerVoiceConfig is not supported in the live API")
-		}
 		return config, nil
 	case nil:
 		return nil, nil

@@ -72,7 +72,9 @@ func partHasData(part *Part) bool {
 		part.FunctionCall != nil ||
 		part.FunctionResponse != nil ||
 		part.ExecutableCode != nil ||
-		part.CodeExecutionResult != nil
+		part.CodeExecutionResult != nil ||
+		part.ToolCall != nil ||
+		part.ToolResponse != nil
 }
 
 // isEmptyContent reports whether every part of content carries no data.

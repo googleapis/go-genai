@@ -39,12 +39,56 @@ func TestValidateContent(t *testing.T) {
 		{"EmptyTextPart", &Content{Parts: []*Part{&Part{Text: ""}}}, false},
 		{"ValidTextPart", &Content{Parts: []*Part{&Part{Text: "hello"}}}, true},
 		{"ValidFunctionCall", &Content{Parts: []*Part{&Part{FunctionCall: &FunctionCall{Name: "test"}}}}, true},
+		{"ValidToolCall", &Content{Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, true},
+		{"ValidToolResponse", &Content{Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, true},
+		{"EmptyToolCallStruct", &Content{Parts: []*Part{{ToolCall: &ToolCall{}}}}, true},
+		{"EmptyToolResponseStruct", &Content{Parts: []*Part{{ToolResponse: &ToolResponse{}}}}, true},
+		{"MixedToolCallResponseAndText", &Content{Parts: []*Part{
+			{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+			{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+			{Text: "done"},
+		}}, true},
+		{"ThoughtAndToolCall", &Content{Parts: []*Part{{Thought: true, ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, true},
+		{"ThoughtSignatureOnly", &Content{Parts: []*Part{{ThoughtSignature: []byte("sig")}}}, false},
+		{"EmptyThoughtOnly", &Content{Parts: []*Part{{Thought: true}}}, false},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := validateContent(tt.content); got != tt.want {
 				t.Errorf("validateContent() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestIsEmptyContent(t *testing.T) {
+	tests := []struct {
+		name    string
+		content *Content
+		want    bool
+	}{
+		{"NilContent", nil, false},
+		{"EmptyParts", &Content{Parts: []*Part{}}, false},
+		{"NilPart", &Content{Parts: []*Part{nil}}, false},
+		{"EmptyTextPart", &Content{Parts: []*Part{{Text: ""}}}, true},
+		{"ThoughtSignatureOnly", &Content{Parts: []*Part{{ThoughtSignature: []byte("sig")}}}, true},
+		{"EmptyThoughtOnly", &Content{Parts: []*Part{{Thought: true}}}, true},
+		{"ToolCallPart", &Content{Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, false},
+		{"ToolResponsePart", &Content{Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, false},
+		{"EmptyToolCallStruct", &Content{Parts: []*Part{{ToolCall: &ToolCall{}}}}, false},
+		{"EmptyToolResponseStruct", &Content{Parts: []*Part{{ToolResponse: &ToolResponse{}}}}, false},
+		{"ThoughtAndToolCall", &Content{Parts: []*Part{{Thought: true, ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}, false},
+		{"ToolCallAndThoughtSignaturePart", &Content{Parts: []*Part{
+			{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+			{ThoughtSignature: []byte("sig")},
+		}}, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := isEmptyContent(tt.content); got != tt.want {
+				t.Errorf("isEmptyContent() = %v, want %v", got, tt.want)
 			}
 		})
 	}
@@ -79,6 +123,17 @@ func TestExtractCuratedHistory(t *testing.T) {
 	invalidModel := &Content{Role: RoleModel, Parts: []*Part{{Text: ""}}}
 	validModel2 := &Content{Role: RoleModel, Parts: []*Part{{Text: "Model 2"}}}
 	modelFunctionCall := &Content{Role: RoleModel, Parts: []*Part{{FunctionCall: &FunctionCall{Name: "f"}}}}
+	modelToolCall := &Content{Role: RoleModel, Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}
+	modelToolResponse := &Content{Role: RoleModel, Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"ok": true}}}}}
+	modelMixedToolTurn := &Content{Role: RoleModel, Parts: []*Part{
+		{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+		{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+		{Text: "Summary"},
+	}}
+	modelThoughtToolCall := &Content{Role: RoleModel, Parts: []*Part{
+		{Text: "Inspecting frames", Thought: true},
+		{ToolCall: &ToolCall{ID: "call-2", ToolType: ToolTypeMediaProcessing}},
+	}}
 
 	tests := []struct {
 		name    string
@@ -103,6 +158,11 @@ func TestExtractCuratedHistory(t *testing.T) {
 		{"TrailingNilPartContent", []*Content{validUser1, validModel1, {Role: RoleModel, Parts: []*Part{nil}}}, []*Content{}, false},
 		{"TrailingTextAndEmptyPartContent", []*Content{validUser1, validModel1, {Role: RoleModel, Parts: []*Part{{Text: "a"}, {}}}}, []*Content{}, false},
 		{"EmptyBetweenValidModels", []*Content{validUser1, validModel1, {Role: RoleModel, Parts: []*Part{{Text: ""}}}, validModel2}, []*Content{validUser1, validModel1, validModel2}, false},
+		{"StandaloneToolCall", []*Content{validUser1, modelToolCall}, []*Content{validUser1, modelToolCall}, false},
+		{"StandaloneToolResponse", []*Content{validUser1, modelToolResponse}, []*Content{validUser1, modelToolResponse}, false},
+		{"ConsecutiveToolCallResponseAndText", []*Content{validUser1, modelToolCall, modelToolResponse, validModel1}, []*Content{validUser1, modelToolCall, modelToolResponse, validModel1}, false},
+		{"MixedToolCallResponseAndText", []*Content{validUser1, modelMixedToolTurn}, []*Content{validUser1, modelMixedToolTurn}, false},
+		{"ThoughtAndToolCallWithTrailingThoughtSignature", []*Content{validUser1, modelThoughtToolCall, {Role: RoleModel, Parts: []*Part{{ThoughtSignature: []byte("sig")}}}}, []*Content{validUser1, modelThoughtToolCall}, false},
 	}
 
 	for _, tt := range tests {
@@ -670,6 +730,77 @@ func TestChatsStreamCuratedHistory(t *testing.T) {
 			wantCurated: []*Content{},
 			wantCompLen: 3,
 		},
+		{
+			desc: "StandaloneToolCallAndResponseChunks",
+			chunks: []string{
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING","args":{"frame_rate":1}}}]}}]}`,
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolResponse":{"id":"call-1","toolType":"MEDIA_PROCESSING","response":{"frames":10}}}]}}]}`,
+				`{"candidates":[{"content":{"role":"model","parts":[{"text":"Done"}]},"finishReason":"STOP"}]}`,
+			},
+			wantCurated: []*Content{
+				{Role: RoleUser, Parts: []*Part{{Text: "Hi"}}},
+				{Role: RoleModel, Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing, Args: map[string]any{"frame_rate": float64(1)}}}}},
+				{Role: RoleModel, Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"frames": float64(10)}}}}},
+				{Role: RoleModel, Parts: []*Part{{Text: "Done"}}},
+			},
+			wantCompLen: 4,
+		},
+		{
+			desc: "StandaloneToolCallOnlyChunk",
+			chunks: []string{
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING"}}]},"finishReason":"STOP"}]}`,
+			},
+			wantCurated: []*Content{
+				{Role: RoleUser, Parts: []*Part{{Text: "Hi"}}},
+				{Role: RoleModel, Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}},
+			},
+			wantCompLen: 2,
+		},
+		{
+			desc: "StandaloneToolResponseOnlyChunk",
+			chunks: []string{
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolResponse":{"id":"call-1","toolType":"MEDIA_PROCESSING","response":{"ok":true}}}]},"finishReason":"STOP"}]}`,
+			},
+			wantCurated: []*Content{
+				{Role: RoleUser, Parts: []*Part{{Text: "Hi"}}},
+				{Role: RoleModel, Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"ok": true}}}}},
+			},
+			wantCompLen: 2,
+		},
+		{
+			desc: "MixedToolCallAndTextWithTrailingThoughtSignature",
+			chunks: []string{
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING"}},{"text":"Analyzing"}]}}]}`,
+				`{"candidates":[{"content":{"role":"model","parts":[{"text":"","thoughtSignature":"c2lnLTI="}]},"finishReason":"STOP"}]}`,
+			},
+			wantCurated: []*Content{
+				{Role: RoleUser, Parts: []*Part{{Text: "Hi"}}},
+				{Role: RoleModel, Parts: []*Part{
+					{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+					{Text: "Analyzing"},
+				}},
+			},
+			wantCompLen: 3,
+		},
+		{
+			desc: "MixedThoughtAndToolCallChunks",
+			chunks: []string{
+				`{"candidates":[{"content":{"role":"model","parts":[{"text":"Checking frames","thought":true},{"toolCall":{"id":"call-2","toolType":"MEDIA_PROCESSING"}}]}}]}`,
+				`{"candidates":[{"content":{"role":"model","parts":[{"toolResponse":{"id":"call-2","toolType":"MEDIA_PROCESSING","response":{"ok":true}}},{"text":"Answer"}]},"finishReason":"STOP"}]}`,
+			},
+			wantCurated: []*Content{
+				{Role: RoleUser, Parts: []*Part{{Text: "Hi"}}},
+				{Role: RoleModel, Parts: []*Part{
+					{Text: "Checking frames", Thought: true},
+					{ToolCall: &ToolCall{ID: "call-2", ToolType: ToolTypeMediaProcessing}},
+				}},
+				{Role: RoleModel, Parts: []*Part{
+					{ToolResponse: &ToolResponse{ID: "call-2", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"ok": true}}},
+					{Text: "Answer"},
+				}},
+			},
+			wantCompLen: 3,
+		},
 	}
 
 	for _, tt := range tests {
@@ -692,6 +823,149 @@ func TestChatsStreamCuratedHistory(t *testing.T) {
 				t.Errorf("len(History(false)) = %d, want %d", got, tt.wantCompLen)
 			}
 		})
+	}
+}
+
+func TestChatsCreateWithToolHistory(t *testing.T) {
+	ctx := context.Background()
+	chats := &Chats{}
+	userTurn := &Content{Role: RoleUser, Parts: []*Part{{Text: "Analyze this video"}}}
+	toolCallTurn := &Content{Role: RoleModel, Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}}
+	toolResponseTurn := &Content{Role: RoleModel, Parts: []*Part{{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"frames": float64(5)}}}}}
+	answerTurn := &Content{Role: RoleModel, Parts: []*Part{{Text: "There are 5 frames."}}}
+	trailingSig := &Content{Role: RoleModel, Parts: []*Part{{ThoughtSignature: []byte("sig")}}}
+
+	initialHistory := []*Content{userTurn, toolCallTurn, toolResponseTurn, answerTurn, trailingSig}
+	chat, err := chats.Create(ctx, "gemini-3.1-pro-preview", nil, initialHistory)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	wantCurated := []*Content{userTurn, toolCallTurn, toolResponseTurn, answerTurn}
+	if diff := cmp.Diff(wantCurated, chat.History(true)); diff != "" {
+		t.Errorf("History(true) mismatch (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(initialHistory, chat.History(false)); diff != "" {
+		t.Errorf("History(false) mismatch (-want +got):\n%s", diff)
+	}
+}
+
+func TestChatsSendToolCallAndResponse(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("ToolCallResponseAndText", func(t *testing.T) {
+		var requests []struct{ Contents []map[string]any }
+		chat := newTestChat(t, func(w http.ResponseWriter, r *http.Request) {
+			var req struct{ Contents []map[string]any }
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				t.Errorf("decoding request body: %v", err)
+			}
+			requests = append(requests, req)
+			w.WriteHeader(http.StatusOK)
+			if len(requests) == 1 {
+				fmt.Fprintln(w, `{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING","args":{"frame_rate":1}}},{"toolResponse":{"id":"call-1","toolType":"MEDIA_PROCESSING","response":{"frames":10}}},{"text":"The video shows a cat."}]},"finishReason":"STOP"}]}`)
+				return
+			}
+			fmt.Fprintln(w, `{"candidates":[{"content":{"role":"model","parts":[{"text":"Yes, a tabby cat."}]},"finishReason":"STOP"}]}`)
+		})
+
+		if _, err := chat.SendMessage(ctx, Part{Text: "What is in the video?"}); err != nil {
+			t.Fatal(err)
+		}
+
+		wantCurated := []*Content{
+			{Role: RoleUser, Parts: []*Part{{Text: "What is in the video?"}}},
+			{Role: RoleModel, Parts: []*Part{
+				{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing, Args: map[string]any{"frame_rate": float64(1)}}},
+				{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"frames": float64(10)}}},
+				{Text: "The video shows a cat."},
+			}},
+		}
+		if diff := cmp.Diff(wantCurated, chat.History(true)); diff != "" {
+			t.Fatalf("History(true) mismatch (-want +got):\n%s", diff)
+		}
+		if diff := cmp.Diff(wantCurated, chat.History(false)); diff != "" {
+			t.Errorf("History(false) mismatch (-want +got):\n%s", diff)
+		}
+
+		if _, err := chat.SendMessage(ctx, Part{Text: "What kind of cat?"}); err != nil {
+			t.Fatal(err)
+		}
+		if len(requests) != 2 {
+			t.Fatalf("server got %d requests, want 2", len(requests))
+		}
+		contents := requests[1].Contents
+		if len(contents) != 3 {
+			t.Fatalf("len(second request contents) = %d, want 3", len(contents))
+		}
+		modelParts, _ := contents[1]["parts"].([]any)
+		if len(modelParts) != 3 {
+			t.Fatalf("len(second request contents[1].parts) = %d, want 3", len(modelParts))
+		}
+		if _, ok := modelParts[0].(map[string]any)["toolCall"]; !ok {
+			t.Errorf("second request contents[1].parts[0] = %v, want toolCall", modelParts[0])
+		}
+		if _, ok := modelParts[1].(map[string]any)["toolResponse"]; !ok {
+			t.Errorf("second request contents[1].parts[1] = %v, want toolResponse", modelParts[1])
+		}
+		if _, ok := modelParts[2].(map[string]any)["text"]; !ok {
+			t.Errorf("second request contents[1].parts[2] = %v, want text", modelParts[2])
+		}
+	})
+
+	t.Run("ToolCallAndFunctionCall", func(t *testing.T) {
+		chat := newTestChat(t, func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			fmt.Fprintln(w, `{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING"}},{"functionCall":{"name":"get_details","args":{"id":"42"}}}]},"finishReason":"STOP"}]}`)
+		})
+
+		if _, err := chat.Send(ctx, &Part{Text: "Inspect and look up"}); err != nil {
+			t.Fatal(err)
+		}
+
+		wantCurated := []*Content{
+			{Role: RoleUser, Parts: []*Part{{Text: "Inspect and look up"}}},
+			{Role: RoleModel, Parts: []*Part{
+				{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}},
+				{FunctionCall: &FunctionCall{Name: "get_details", Args: map[string]any{"id": "42"}}},
+			}},
+		}
+		if diff := cmp.Diff(wantCurated, chat.History(true)); diff != "" {
+			t.Errorf("History(true) mismatch (-want +got):\n%s", diff)
+		}
+		if diff := cmp.Diff(wantCurated, chat.History(false)); diff != "" {
+			t.Errorf("History(false) mismatch (-want +got):\n%s", diff)
+		}
+	})
+}
+
+func TestChatsSendStreamToolCallAndResponse(t *testing.T) {
+	ctx := context.Background()
+	chat := newTestChat(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintf(w, "data: %s\n\n", `{"candidates":[{"content":{"role":"model","parts":[{"toolCall":{"id":"call-1","toolType":"MEDIA_PROCESSING"}}]}}]}`)
+		fmt.Fprintf(w, "data: %s\n\n", `{"candidates":[{"content":{"role":"model","parts":[{"toolResponse":{"id":"call-1","toolType":"MEDIA_PROCESSING","response":{"ok":true}}},{"text":"Done"}]},"finishReason":"STOP"}]}`)
+	})
+
+	for _, err := range chat.SendStream(ctx, &Part{Text: "Process video"}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	wantCurated := []*Content{
+		{Role: RoleUser, Parts: []*Part{{Text: "Process video"}}},
+		{Role: RoleModel, Parts: []*Part{{ToolCall: &ToolCall{ID: "call-1", ToolType: ToolTypeMediaProcessing}}}},
+		{Role: RoleModel, Parts: []*Part{
+			{ToolResponse: &ToolResponse{ID: "call-1", ToolType: ToolTypeMediaProcessing, Response: map[string]any{"ok": true}}},
+			{Text: "Done"},
+		}},
+	}
+	if diff := cmp.Diff(wantCurated, chat.History(true)); diff != "" {
+		t.Errorf("History(true) mismatch (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(wantCurated, chat.History(false)); diff != "" {
+		t.Errorf("History(false) mismatch (-want +got):\n%s", diff)
 	}
 }
 

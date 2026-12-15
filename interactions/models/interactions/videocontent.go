@@ -74,6 +74,7 @@ type ProcessingEnum string
 const (
 	ProcessingEnumStatic  ProcessingEnum = "static"
 	ProcessingEnumAgentic ProcessingEnum = "agentic"
+	ProcessingEnumAuto    ProcessingEnum = "auto"
 )
 
 func (e ProcessingEnum) ToPointer() *ProcessingEnum {
@@ -85,6 +86,7 @@ func ProcessingEnumValues() []ProcessingEnum {
 	return []ProcessingEnum{
 		ProcessingEnumStatic,
 		ProcessingEnumAgentic,
+		ProcessingEnumAuto,
 	}
 }
 
@@ -92,7 +94,7 @@ func ProcessingEnumValues() []ProcessingEnum {
 func (e *ProcessingEnum) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "static", "agentic":
+		case "static", "agentic", "auto":
 			return true
 		}
 	}

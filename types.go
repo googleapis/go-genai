@@ -53,6 +53,9 @@ const (
 	// Model-driven dynamic navigation. The model dynamically navigates the media. This
 	// is recommended for most use cases.
 	MediaProcessingAgentic MediaProcessing = "AGENTIC"
+	// The server picks STATIC or AGENTIC for each video based on its duration. Short videos
+	// are processed statically and long videos agentically.
+	MediaProcessingAuto MediaProcessing = "AUTO"
 )
 
 // Outcome of the code execution.

@@ -39,20 +39,6 @@ const (
 	DocumentMetadataContentLayerPageText DocumentMetadataContentLayer = "PAGE_TEXT"
 )
 
-// SpreadsheetMetadataContentLayer
-type SpreadsheetMetadataContentLayer string
-
-const (
-	// Default value.
-	SpreadsheetMetadataContentLayerUnspecified SpreadsheetMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
-	// Cell values, merges, and formats.
-	SpreadsheetMetadataContentLayerData SpreadsheetMetadataContentLayer = "DATA"
-	// Formula expressions and their computed results.
-	SpreadsheetMetadataContentLayerFormulas SpreadsheetMetadataContentLayer = "FORMULAS"
-	// A rendered image of the sheet.
-	SpreadsheetMetadataContentLayerVisual SpreadsheetMetadataContentLayer = "VISUAL"
-)
-
 // The strategy used by the model to process this part's media. This field is only meaningful
 // for video parts (`inline_data` or `file_data` with a video MIME type). Non-video
 // parts ignore this field.
@@ -125,6 +111,20 @@ const (
 	VideoMetadataContentLayerTranscript VideoMetadataContentLayer = "TRANSCRIPT"
 )
 
+// SpreadsheetMetadataContentLayer
+type SpreadsheetMetadataContentLayer string
+
+const (
+	// Default value.
+	SpreadsheetMetadataContentLayerUnspecified SpreadsheetMetadataContentLayer = "CONTENT_LAYER_UNSPECIFIED"
+	// Cell values, merges, and formats.
+	SpreadsheetMetadataContentLayerData SpreadsheetMetadataContentLayer = "DATA"
+	// Formula expressions and their computed results.
+	SpreadsheetMetadataContentLayerFormulas SpreadsheetMetadataContentLayer = "FORMULAS"
+	// A rendered image of the sheet.
+	SpreadsheetMetadataContentLayerVisual SpreadsheetMetadataContentLayer = "VISUAL"
+)
+
 // The type of tool that was called.
 type ToolType string
 
@@ -139,8 +139,8 @@ const (
 	ToolTypeURLContext ToolType = "URL_CONTEXT"
 	// Google maps tool, maps to Tool.google_maps.
 	ToolTypeGoogleMaps ToolType = "GOOGLE_MAPS"
-	// File search tool, maps to Tool.file_search. This enum value is not supported in Vertex
-	// AI.
+	// File search tool, maps to Tool.file_search. This enum value is not supported in Gemini
+	// platform.
 	ToolTypeFileSearch ToolType = "FILE_SEARCH"
 	// Media Processing tool types (e.g. video, audio, etc.).
 	ToolTypeMediaProcessing ToolType = "MEDIA_PROCESSING"
@@ -479,7 +479,7 @@ const (
 	// The model stopped generating because the content may be a recitation from a source.
 	FinishReasonRecitation FinishReason = "RECITATION"
 	// The response candidate content was flagged for using an unsupported language. This
-	// enum value is not supported in Vertex AI.
+	// enum value is not supported in Gemini platform.
 	FinishReasonLanguage FinishReason = "LANGUAGE"
 	// The model stopped generating for a reason not otherwise specified.
 	FinishReasonOther FinishReason = "OTHER"
@@ -511,16 +511,16 @@ const (
 	// stopped before the model returned a final answer.
 	FinishReasonTooManyToolCalls FinishReason = "TOO_MANY_TOOL_CALLS"
 	// Request has at least one thought signature missing. This enum value is not supported
-	// in Vertex AI.
+	// in Gemini platform.
 	FinishReasonMissingThoughtSignature FinishReason = "MISSING_THOUGHT_SIGNATURE"
 	// Finishes due to malformed response.
 	FinishReasonMalformedResponse FinishReason = "MALFORMED_RESPONSE"
-	// Request was filtered by an escalation rule. This enum value is not supported in Vertex
-	// AI.
+	// Request was filtered by an escalation rule. This enum value is not supported in Gemini
+	// platform.
 	FinishReasonEscalation FinishReason = "ESCALATION"
 	// Indicates that token generation stopped because the user account is limited or disabled
 	// due to Prohibited Use Policy (PUP) violations. This enum value is not supported in
-	// Vertex AI.
+	// Gemini platform.
 	FinishReasonPupLimitedDisabled FinishReason = "PUP_LIMITED_DISABLED"
 	// Token generation was stopped because the response reached the per-request token limit,
 	// but generation is not yet complete. The model response can be continued via a subsequent
@@ -574,10 +574,10 @@ const (
 	// The URL retrieval failed.
 	URLRetrievalStatusError URLRetrievalStatus = "URL_RETRIEVAL_STATUS_ERROR"
 	// URL retrieval is failed because the content is behind paywall. This enum value is
-	// not supported in Vertex AI.
+	// not supported in Gemini platform.
 	URLRetrievalStatusPaywall URLRetrievalStatus = "URL_RETRIEVAL_STATUS_PAYWALL"
 	// URL retrieval is failed because the content is unsafe. This enum value is not supported
-	// in Vertex AI.
+	// in Gemini platform.
 	URLRetrievalStatusUnsafe URLRetrievalStatus = "URL_RETRIEVAL_STATUS_UNSAFE"
 )
 
@@ -642,7 +642,7 @@ const (
 	BlockedReasonJailbreak BlockedReason = "JAILBREAK"
 )
 
-// The stage of the underlying model. This enum is not supported in Vertex AI.
+// The stage of the underlying model. This enum is not supported in Gemini platform.
 type ModelStage string
 
 const (
@@ -992,7 +992,7 @@ const (
 	VideoOrientationPortrait VideoOrientation = "PORTRAIT"
 )
 
-// Current state of the `Document`. This enum is not supported in Vertex AI.
+// Current state of the `Document`. This enum is not supported in Gemini platform.
 type DocumentState string
 
 const (
@@ -1487,79 +1487,6 @@ type DocumentMetadata struct {
 	ContentLayers []DocumentMetadataContentLayer `json:"contentLayers,omitempty"`
 }
 
-// Metadata describes the input spreadsheet content.
-// Set this in `Part.spreadsheet_metadata` or
-// `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
-// contains a spreadsheet to configure static spreadsheet preprocessing.
-type SpreadsheetMetadata struct {
-	// Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set,
-	// the full occupied area of the sheet is used.
-	VisibleCells string `json:"visibleCells,omitempty"`
-	// Optional. The 1-indexed index of the sheet to extract, in workbook order. If not
-	// set, all sheets are extracted.
-	SheetIndex *int32 `json:"sheetIndex,omitempty"`
-	// Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS]
-	// when SpreadsheetMetadata is set.
-	ContentLayers []SpreadsheetMetadataContentLayer `json:"contentLayers,omitempty"`
-}
-
-// Metadata describes the input audio content.
-// Set this in `Part.audio_metadata` or `FunctionResponsePart.audio_metadata`
-// when `inline_data` or `file_data` contains audio to configure static audio
-// preprocessing.
-type AudioMetadata struct {
-	// Optional. The start offset of the audio, relative to the start of the audio stream.
-	StartOffset time.Duration `json:"startOffset,omitempty"`
-	// Optional. The end offset of the audio, relative to the start of the audio stream.
-	EndOffset time.Duration `json:"endOffset,omitempty"`
-}
-
-func (a *AudioMetadata) UnmarshalJSON(data []byte) error {
-	type Alias AudioMetadata
-	aux := &struct {
-		StartOffset *InternalDurationJSON `json:"startOffset,omitempty"`
-		EndOffset   *InternalDurationJSON `json:"endOffset,omitempty"`
-		*Alias
-	}{
-		Alias: (*Alias)(a),
-	}
-
-	if err := json.Unmarshal(data, &aux); err != nil {
-		return err
-	}
-
-	if !reflect.ValueOf(aux.StartOffset).IsZero() {
-		a.StartOffset = time.Duration(*aux.StartOffset)
-	}
-
-	if !reflect.ValueOf(aux.EndOffset).IsZero() {
-		a.EndOffset = time.Duration(*aux.EndOffset)
-	}
-
-	return nil
-}
-
-func (a *AudioMetadata) MarshalJSON() ([]byte, error) {
-	type Alias AudioMetadata
-	aux := &struct {
-		StartOffset *InternalDurationJSON `json:"startOffset,omitempty"`
-		EndOffset   *InternalDurationJSON `json:"endOffset,omitempty"`
-		*Alias
-	}{
-		Alias: (*Alias)(a),
-	}
-
-	if !reflect.ValueOf(a.StartOffset).IsZero() {
-		aux.StartOffset = (*InternalDurationJSON)(&a.StartOffset)
-	}
-
-	if !reflect.ValueOf(a.EndOffset).IsZero() {
-		aux.EndOffset = (*InternalDurationJSON)(&a.EndOffset)
-	}
-
-	return json.Marshal(aux)
-}
-
 // Metadata describing how the model uses an input image.
 type ImageMetadata struct {
 	// Optional. How the model uses this image.
@@ -1743,6 +1670,77 @@ func (c *VideoMetadata) MarshalJSON() ([]byte, error) {
 	return json.Marshal(aux)
 }
 
+// Metadata describes the input spreadsheet content. Set this in `Part.spreadsheet_metadata`
+// or `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or `file_data`
+// contains a spreadsheet to configure static spreadsheet preprocessing.
+type SpreadsheetMetadata struct {
+	// Optional. The range of cells to extract, in A1 notation (e.g. "A1:D10"). If not set,
+	// the full occupied area of the sheet is used.
+	VisibleCells string `json:"visibleCells,omitempty"`
+	// Optional. The 1-indexed index of the sheet to extract, in workbook order. If not
+	// set, all sheets are extracted.
+	SheetIndex *int32 `json:"sheetIndex,omitempty"`
+	// Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS] when SpreadsheetMetadata
+	// is set.
+	ContentLayers []SpreadsheetMetadataContentLayer `json:"contentLayers,omitempty"`
+}
+
+// Metadata describes the input audio content. Set this in `Part.audio_metadata` or
+// `FunctionResponsePart.audio_metadata` when `inline_data` or `file_data` contains
+// audio to configure static audio preprocessing.
+type AudioMetadata struct {
+	// Optional. The start offset of the audio, relative to the start of the audio stream.
+	StartOffset time.Duration `json:"startOffset,omitempty"`
+	// Optional. The end offset of the audio, relative to the start of the audio stream.
+	EndOffset time.Duration `json:"endOffset,omitempty"`
+}
+
+func (a *AudioMetadata) UnmarshalJSON(data []byte) error {
+	type Alias AudioMetadata
+	aux := &struct {
+		StartOffset *InternalDurationJSON `json:"startOffset,omitempty"`
+		EndOffset   *InternalDurationJSON `json:"endOffset,omitempty"`
+		*Alias
+	}{
+		Alias: (*Alias)(a),
+	}
+
+	if err := json.Unmarshal(data, &aux); err != nil {
+		return err
+	}
+
+	if !reflect.ValueOf(aux.StartOffset).IsZero() {
+		a.StartOffset = time.Duration(*aux.StartOffset)
+	}
+
+	if !reflect.ValueOf(aux.EndOffset).IsZero() {
+		a.EndOffset = time.Duration(*aux.EndOffset)
+	}
+
+	return nil
+}
+
+func (a *AudioMetadata) MarshalJSON() ([]byte, error) {
+	type Alias AudioMetadata
+	aux := &struct {
+		StartOffset *InternalDurationJSON `json:"startOffset,omitempty"`
+		EndOffset   *InternalDurationJSON `json:"endOffset,omitempty"`
+		*Alias
+	}{
+		Alias: (*Alias)(a),
+	}
+
+	if !reflect.ValueOf(a.StartOffset).IsZero() {
+		aux.StartOffset = (*InternalDurationJSON)(&a.StartOffset)
+	}
+
+	if !reflect.ValueOf(a.EndOffset).IsZero() {
+		aux.EndOffset = (*InternalDurationJSON)(&a.EndOffset)
+	}
+
+	return json.Marshal(aux)
+}
+
 // A datatype containing media that is part of a `FunctionResponse` message.
 // A `FunctionResponsePart` consists of data which has an associated datatype. A
 // `FunctionResponsePart` can only contain one of the accepted types in
@@ -1760,17 +1758,17 @@ type FunctionResponsePart struct {
 	MediaProcessing MediaProcessing `json:"mediaProcessing,omitempty"`
 	// Optional. Media resolution for the input media.
 	MediaResolution *PartMediaResolution `json:"mediaResolution,omitempty"`
-	// Optional. Video metadata. The metadata should only be specified while the
-	// video data is presented in inline_data or file_data.
+	// Optional. Video metadata. The metadata should only be specified while the video data
+	// is presented in inline_data or file_data.
 	VideoMetadata *VideoMetadata `json:"videoMetadata,omitempty"`
-	// Optional. Document metadata. The metadata should only be specified while the
-	// document data is presented in inline_data or file_data.
+	// Optional. Document metadata. The metadata should only be specified while the document
+	// data is presented in inline_data or file_data.
 	DocumentMetadata *DocumentMetadata `json:"documentMetadata,omitempty"`
-	// Optional. Spreadsheet metadata. The metadata should only be specified while
-	// the spreadsheet data is presented in inline_data or file_data.
+	// Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet
+	// data is presented in inline_data or file_data.
 	SpreadsheetMetadata *SpreadsheetMetadata `json:"spreadsheetMetadata,omitempty"`
-	// Optional. Audio metadata. The metadata should only be specified while the
-	// audio data is presented in inline_data or file_data.
+	// Optional. Audio metadata. The metadata should only be specified while the audio data
+	// is presented in inline_data or file_data.
 	AudioMetadata *AudioMetadata `json:"audioMetadata,omitempty"`
 }
 
@@ -1805,7 +1803,7 @@ type FunctionResponse struct {
 	// It is allowed to return empty `response` with `will_continue=False` to signal that
 	// the function call is finished. This may still trigger the model generation. To avoid
 	// triggering the generation and finish the function call, additionally set `scheduling`
-	// to `SILENT`. This field is not supported in Vertex AI.
+	// to `SILENT`. This field is not supported in Gemini platform.
 	WillContinue *bool `json:"willContinue,omitempty"`
 	// Optional. Specifies how the response should be scheduled in the conversation. Only
 	// applicable to NON_BLOCKING function calls, is ignored otherwise. Defaults to WHEN_IDLE.
@@ -1853,8 +1851,8 @@ type ToolCall struct {
 	// Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2"
 	// , ...}
 	Args map[string]any `json:"args,omitempty"`
-	// Optional. The name of the tool that was called. This field is not supported in Vertex
-	// AI.
+	// Optional. The name of the tool that was called. This field is not supported in Gemini
+	// platform.
 	ToolName string `json:"toolName,omitempty"`
 }
 
@@ -1994,7 +1992,7 @@ type Part struct {
 	// Custom metadata associated with the Part. Agents using genai.Part as content representation
 	// may need to keep track of the additional information. For example it can be name
 	// of a file/source from which the Part originates or a way to multiplex multiple Part
-	// streams. This field is not supported in Vertex AI.
+	// streams. This field is not supported in Gemini platform.
 	PartMetadata map[string]any `json:"partMetadata,omitempty"`
 	// Optional. Output only. The transcription of the audio part.
 	AudioTranscription *Transcription `json:"audioTranscription,omitempty"`
@@ -2002,17 +2000,17 @@ type Part struct {
 	// is only meaningful for video parts (`inline_data` or `file_data` with a video MIME
 	// type). Non-video parts ignore this field.
 	MediaProcessing MediaProcessing `json:"mediaProcessing,omitempty"`
-	// Optional. Extra metadata associated with the part for speech synthesis, such
-	// as speaker and style. Only valid when `Part.data` is set to `text`.
+	// Optional. Turn-level metadata for speech generation, such as speaker and style. May
+	// be set alongside `text` to attach speaker and style information to a text part.
 	SpeechMetadata *SpeechMetadata `json:"speechMetadata,omitempty"`
-	// Optional. Document metadata. The metadata should only be specified while the
-	// document data is presented in inline_data or file_data.
+	// Optional. Document metadata. The metadata should only be specified while the document
+	// data is presented in inline_data or file_data.
 	DocumentMetadata *DocumentMetadata `json:"documentMetadata,omitempty"`
-	// Optional. Spreadsheet metadata. The metadata should only be specified while
-	// the spreadsheet data is presented in inline_data or file_data.
+	// Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet
+	// data is presented in inline_data or file_data.
 	SpreadsheetMetadata *SpreadsheetMetadata `json:"spreadsheetMetadata,omitempty"`
-	// Optional. Audio metadata. The metadata should only be specified while the
-	// audio data is presented in inline_data or file_data.
+	// Optional. Audio metadata. The metadata should only be specified while the audio data
+	// is presented in inline_data or file_data.
 	AudioMetadata *AudioMetadata `json:"audioMetadata,omitempty"`
 	// Optional. Metadata describing how the model uses an input image. Only valid on parts
 	// that contain an image.
@@ -2494,10 +2492,9 @@ type GoogleMaps struct {
 	// Optional. The authentication config to access the API. Only API key is supported.
 	// This field is not supported in Gemini API.
 	AuthConfig *AuthConfig `json:"authConfig,omitempty"`
-	// Optional. Deprecated. The Google Maps contextual widget behavior in Grounding with
+	// Optional. Deprecated: The Google Maps contextual widget behavior in Grounding with
 	// Google Maps is being deprecated; this field is planned for removal and no longer
-	// has any effect once removed. Optional. Whether to return a widget context token in
-	// the GroundingMetadata of the response.
+	// has any effect once removed. If true, include the widget context token in the response.
 	EnableWidget *bool `json:"enableWidget,omitempty"`
 	// Optional. Specifies the types of Google Maps grounding to enable. Defaults to `places`
 	// when unset, and to `places` and `routing` for Gemini 4 and later models. When set,
@@ -2702,7 +2699,7 @@ type ComputerUse struct {
 
 // The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora. Files
 // are imported to Semantic Retrieval corpora using the ImportFile API. This data type
-// is not supported in Vertex AI.
+// is not supported in Gemini platform.
 type FileSearch struct {
 	// Required. The names of the file_search_stores to retrieve from. Example: `fileSearchStores/my-file-search-store-123`
 	FileSearchStoreNames []string `json:"fileSearchStoreNames,omitempty"`
@@ -2802,7 +2799,7 @@ type GoogleSearch struct {
 	ExcludeDomains []string `json:"excludeDomains,omitempty"`
 	// Optional. Filter search results to a specific time range. If customers set a start
 	// time, they must set an end time (and vice versa). This field is not supported in
-	// Vertex AI.
+	// Gemini platform.
 	TimeRangeFilter *Interval `json:"timeRangeFilter,omitempty"`
 }
 
@@ -2915,7 +2912,7 @@ type URLContext struct {
 }
 
 // A transport that can stream HTTP requests and responses. This data type is not supported
-// in Vertex AI.
+// in Gemini platform.
 type StreamableHTTPTransport struct {
 	// Optional. Optional: Fields for authentication headers, timeouts, etc., if needed.
 	Headers map[string]string `json:"headers,omitempty"`
@@ -2976,8 +2973,8 @@ func (s *StreamableHTTPTransport) MarshalJSON() ([]byte, error) {
 }
 
 // A MCPServer is a server that can be called by the model to perform actions. It is
-// a server that implements the MCP protocol. This data type is not supported in Vertex
-// AI.
+// a server that implements the MCP protocol. This data type is not supported in Gemini
+// platform.
 type MCPServer struct {
 	// The name of the MCPServer.
 	Name string `json:"name,omitempty"`
@@ -3004,7 +3001,7 @@ type Tool struct {
 	// it automatically populates computer-use specific Function Declarations.
 	ComputerUse *ComputerUse `json:"computerUse,omitempty"`
 	// Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval
-	// corpora. This field is not supported in Vertex AI.
+	// corpora. This field is not supported in Gemini platform.
 	FileSearch *FileSearch `json:"fileSearch,omitempty"`
 	// Optional. GoogleSearch tool type. Tool to support Google Search in Model. Powered
 	// by Google.
@@ -3032,7 +3029,7 @@ type Tool struct {
 	ParallelAISearch *ToolParallelAISearch `json:"parallelAiSearch,omitempty"`
 	// Optional. Tool to support URL context retrieval.
 	URLContext *URLContext `json:"urlContext,omitempty"`
-	// Optional. MCP Servers to connect to. This field is not supported in Vertex AI.
+	// Optional. MCP Servers to connect to. This field is not supported in Gemini platform.
 	MCPServers []*MCPServer `json:"mcpServers,omitempty"`
 	// Optional. Uses Exa.ai to search for information to answer user queries. The search
 	// results will be grounded on Exa.ai and presented to the model for response generation.
@@ -3080,7 +3077,9 @@ type VoiceConfig struct {
 	ReplicatedVoiceConfig *ReplicatedVoiceConfig `json:"replicatedVoiceConfig,omitempty"`
 	// The configuration for a prebuilt voice.
 	PrebuiltVoiceConfig *PrebuiltVoiceConfig `json:"prebuiltVoiceConfig,omitempty"`
-	// Optional. The speaker identifier for synthesis.
+	// Optional. The speaker identifier for synthesis. Supported formats: * Speaker name
+	// for prebuilt voices (for example, `Orus` or `Kore`). * Voice ID for stored voices
+	// (for example, `voice_xxx`). * Voice replication key (for example, `voicekey_xxx`).
 	Voice string `json:"voice,omitempty"`
 }
 
@@ -3116,8 +3115,10 @@ type SpeechConfig struct {
 
 // The thinking features configuration.
 type ThinkingConfig struct {
-	// Optional. Indicates whether to include thoughts in the response. If true, thoughts
-	// are returned only if the model supports thought and thoughts are available.
+	// Optional. If true, the model will include its thoughts in the response. "Thoughts"
+	// are the intermediate steps the model takes to arrive at the final response. They
+	// can provide insights into the model's reasoning process and help with debugging.
+	// If this is true, thoughts are returned only when available.
 	IncludeThoughts bool `json:"includeThoughts,omitempty"`
 	// Optional. Indicates the thinking budget in tokens.
 	ThinkingBudget *int32 `json:"thinkingBudget,omitempty"`
@@ -3313,11 +3314,11 @@ type AudioTranscriptionConfig struct {
 	// Optional. Deprecated: Use top-level language_codes instead. This field will be removed
 	// in a future version.
 	LanguageHints *LanguageHints `json:"languageHints,omitempty"`
-	// Optional. A list of custom vocabulary phrases, which biases the ASR model to improve
-	// recognition of these specific terms.
+	// Optional. A list of custom vocabulary phrases to bias the speech recognition model
+	// toward recognizing specific terms.
 	CustomVocabulary []string `json:"customVocabulary,omitempty"`
-	// Optional. Deprecated. A list of phrases used for speech adaptation, which biases
-	// the ASR model to improve recognition of these specific terms.
+	// Optional. Deprecated: Use `custom_vocabulary` instead. A list of phrases to bias
+	// the speech recognition model towards.
 	AdaptationPhrases []string `json:"adaptationPhrases,omitempty"`
 	// Optional. Configures speaker diarization.
 	Diarization *bool `json:"diarization,omitempty"`
@@ -3739,14 +3740,14 @@ type RAGChunk struct {
 	FileID string `json:"fileId,omitempty"`
 }
 
-// A list of string values. This data type is not supported in Vertex AI.
+// A list of string values. This data type is not supported in Gemini platform.
 type GroundingChunkStringList struct {
 	// The string values of the list.
 	Values []string `json:"values,omitempty"`
 }
 
 // User provided metadata about the GroundingFact. This data type is not supported in
-// Vertex AI.
+// Gemini platform.
 type GroundingChunkCustomMetadata struct {
 	// The key of the metadata.
 	Key string `json:"key,omitempty"`
@@ -3779,17 +3780,17 @@ type GroundingChunkRetrievedContext struct {
 	// The URI of the retrieved data source.
 	URI string `json:"uri,omitempty"`
 	// Optional. User-provided metadata about the retrieved context. This field is not supported
-	// in Vertex AI.
+	// in Gemini platform.
 	CustomMetadata []*GroundingChunkCustomMetadata `json:"customMetadata,omitempty"`
 	// Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`.
-	// This field is not supported in Vertex AI.
+	// This field is not supported in Gemini platform.
 	FileSearchStore string `json:"fileSearchStore,omitempty"`
 	// Optional. Page number of the retrieved context, if applicable. This field is not
-	// supported in Vertex AI.
+	// supported in Gemini platform.
 	PageNumber *int32 `json:"pageNumber,omitempty"`
 	// Optional. The media blob resource name for multimodal file search results. Format:
 	// fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported
-	// in Vertex AI.
+	// in Gemini platform.
 	MediaID string `json:"mediaId,omitempty"`
 }
 
@@ -3907,12 +3908,13 @@ type GroundingMetadata struct {
 	GroundingChunks []*GroundingChunk `json:"groundingChunks,omitempty"`
 	// Optional. List of grounding support.
 	GroundingSupports []*GroundingSupport `json:"groundingSupports,omitempty"`
-	// Optional. Metadata related to retrieval in the grounding flow.
+	// Optional. Output only. Metadata related to the retrieval grounding source.
 	RetrievalMetadata *RetrievalMetadata `json:"retrievalMetadata,omitempty"`
-	// Optional. Google search entry for the following-up web
-	// searches.
+	// Optional. A web search entry point that can be used to display search results. This
+	// field is populated only when the grounding source is Google Search.
 	SearchEntryPoint *SearchEntryPoint `json:"searchEntryPoint,omitempty"`
-	// Optional. Web search queries for the following-up web search.
+	// Optional. The web search queries that were used to generate the content. This field
+	// is populated only when the grounding source is Google Search.
 	WebSearchQueries []string `json:"webSearchQueries,omitempty"`
 	// Optional. Output only. Deprecated: The Google Maps contextual widget behavior in
 	// Grounding with Google Maps is being deprecated; this field is planned for removal
@@ -3966,7 +3968,7 @@ type LogprobsResult struct {
 	// A list of the top candidate tokens at each decoding step. The length of this list
 	// is equal to the total number of decoding steps.
 	TopCandidates []*LogprobsResultTopCandidates `json:"topCandidates,omitempty"`
-	// Sum of log probabilities for all tokens. This field is not supported in Vertex AI.
+	// Sum of log probabilities for all tokens. This field is not supported in Gemini platform.
 	LogProbabilitySum *float32 `json:"logProbabilitySum,omitempty"`
 }
 
@@ -4017,13 +4019,14 @@ type Candidate struct {
 	Content *Content `json:"content,omitempty"`
 	// Optional. Source attribution of the generated content.
 	CitationMetadata *CitationMetadata `json:"citationMetadata,omitempty"`
-	// Optional. Describes the reason the model stopped generating tokens.
+	// Output only. Describes the reason the model stopped generating tokens in more detail.
+	// This field is returned only when `finish_reason` is set.
 	FinishMessage string `json:"finishMessage,omitempty"`
-	// Optional. Number of tokens for this candidate.
-	// This field is only available in the Gemini API.
+	// Output only. Token count for this candidate. This field is not supported in Gemini
+	// platform. This field is only available in the Gemini API.
 	TokenCount int32 `json:"tokenCount,omitempty"`
-	// Optional. The reason why the model stopped generating tokens.
-	// If empty, the model has not stopped generating the tokens.
+	// Output only. The reason why the model stopped generating tokens. If empty, the model
+	// has not stopped generating.
 	FinishReason FinishReason `json:"finishReason,omitempty"`
 	// Optional. Output only. Metadata returned when grounding is enabled. It
 	// contains the sources used to ground the generated content.
@@ -4115,8 +4118,8 @@ type GenerateContentResponsePromptFeedback struct {
 }
 
 // The status of the underlying model. This is used to indicate the stage of the underlying
-// model and the retirement time if applicable. This data type is not supported in Vertex
-// AI.
+// model and the retirement time if applicable. This data type is not supported in Gemini
+// platform.
 type ModelStatus struct {
 	// A message explaining the model status.
 	Message string `json:"message,omitempty"`
@@ -4168,7 +4171,8 @@ type GenerateContentResponse struct {
 	SDKHTTPResponse *HTTPResponse `json:"sdkHttpResponse,omitempty"`
 	// Response variations returned by the model.
 	Candidates []*Candidate `json:"candidates,omitempty"`
-	// Timestamp when the request is made to the server.
+	// Output only. Timestamp when the request is made to the server. This field is not
+	// supported in Gemini API.
 	CreateTime time.Time `json:"createTime,omitempty"`
 	// Output only. The model version used to generate the response.
 	ModelVersion string `json:"modelVersion,omitempty"`
@@ -4182,7 +4186,7 @@ type GenerateContentResponse struct {
 	// Optional. Usage metadata about the response(s).
 	UsageMetadata *GenerateContentResponseUsageMetadata `json:"usageMetadata,omitempty"`
 	// Output only. The current model status of this model. This field is not supported
-	// in Vertex AI.
+	// in Gemini platform.
 	ModelStatus *ModelStatus `json:"modelStatus,omitempty"`
 }
 
@@ -4441,7 +4445,7 @@ type UsageMetadata struct {
 	// Output only. The traffic type for this request. This field is not supported in Gemini
 	// API.
 	TrafficType TrafficType `json:"trafficType,omitempty"`
-	// Output only. Service tier of the request. This field is not supported in Vertex AI.
+	// Output only. Service tier of the request. This field is not supported in Gemini platform.
 	ServiceTier ServiceTier `json:"serviceTier,omitempty"`
 }
 
@@ -4983,13 +4987,14 @@ func (t *TunedModelInfo) MarshalJSON() ([]byte, error) {
 	return json.Marshal(aux)
 }
 
-// Describes the machine learning model version checkpoint.
+// Describes the machine learning model version checkpoint. This data type is not supported
+// in Gemini API.
 type Checkpoint struct {
-	// Optional. The ID of the checkpoint.
+	// The ID of the checkpoint.
 	CheckpointID string `json:"checkpointId,omitempty"`
-	// Optional. The epoch of the checkpoint.
+	// The epoch of the checkpoint.
 	Epoch int64 `json:"epoch,omitempty,string"`
-	// Optional. The step of the checkpoint.
+	// The step of the checkpoint.
 	Step int64 `json:"step,omitempty,string"`
 }
 
@@ -5199,11 +5204,11 @@ type ResponseFormat struct {
 
 // Config for stream translation.
 type TranslationConfig struct {
-	// Optional. If true, the model will generate audio when the target language is spoken,
-	// essentially it will parrot the input. If false, we will not produce audio for the
+	// Optional. If `true`, the model will generate audio when the target language is spoken,
+	// essentially it will parrot the input. If `false`, we will not produce audio for the
 	// target language.
 	EchoTargetLanguage *bool `json:"echoTargetLanguage,omitempty"`
-	// Optional. The target language for translation. Supported values are BCP-47 language
+	// Required. The target language for translation. Supported values are BCP-47 language
 	// codes (e.g. "en", "es", "fr").
 	TargetLanguageCode string `json:"targetLanguageCode,omitempty"`
 }
@@ -5312,7 +5317,7 @@ type GenerationConfig struct {
 	// but not both.
 	TopP *float32 `json:"topP,omitempty"`
 	// Optional. Enables enhanced civic answers. It may not be available for all models.
-	// This field is not supported in Vertex AI.
+	// This field is not supported in Gemini platform.
 	EnableEnhancedCivicAnswers *bool `json:"enableEnhancedCivicAnswers,omitempty"`
 	// Optional. New response format field for the model to configure output formatting
 	// and delivery.
@@ -5583,16 +5588,16 @@ type GetTuningJobConfig struct {
 	HTTPOptions *HTTPOptions `json:"httpOptions,omitempty"`
 }
 
-// TunedModelCheckpoint for the Tuned Model of a Tuning Job.
+// TunedModelCheckpoint for the Tuned Model of a Tuning Job. This data type is not supported
+// in Gemini API.
 type TunedModelCheckpoint struct {
-	// Optional. The ID of the checkpoint.
+	// The ID of the checkpoint.
 	CheckpointID string `json:"checkpointId,omitempty"`
-	// Optional. The epoch of the checkpoint.
+	// The epoch of the checkpoint.
 	Epoch int64 `json:"epoch,omitempty,string"`
-	// Optional. The step of the checkpoint.
+	// The step of the checkpoint.
 	Step int64 `json:"step,omitempty,string"`
-	// Optional. The Endpoint resource name that the checkpoint is deployed to.
-	// Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`.
+	// The Endpoint resource name that the checkpoint is deployed to. Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`.
 	Endpoint string `json:"endpoint,omitempty"`
 }
 
@@ -6856,7 +6861,7 @@ type CancelTuningJobResponse struct {
 	SDKHTTPResponse *HTTPResponse `json:"sdkHttpResponse,omitempty"`
 }
 
-// A single example for tuning. This data type is not supported in Vertex AI.
+// A single example for tuning. This data type is not supported in Gemini platform.
 type TuningExample struct {
 	// Required. The expected model output.
 	Output string `json:"output,omitempty"`
@@ -7279,10 +7284,12 @@ type ListCachedContentsConfig struct {
 	PageToken string `json:"pageToken,omitempty"`
 }
 
+// Response for caches.list method.
 type ListCachedContentsResponse struct {
 	// Optional. Used to retain the full HTTP response.
 	SDKHTTPResponse *HTTPResponse `json:"sdkHttpResponse,omitempty"`
-
+	// A token, which can be sent as `page_token` to retrieve the next page. If this field
+	// is omitted, there are no subsequent pages.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// List of cached contents.
 	CachedContents []*CachedContent `json:"cachedContents,omitempty"`
@@ -7295,14 +7302,14 @@ type GetDocumentConfig struct {
 }
 
 // User provided string values assigned to a single metadata key. This data type is
-// not supported in Vertex AI.
+// not supported in Gemini platform.
 type StringList struct {
 	// The string values of the metadata to store.
 	Values []string `json:"values,omitempty"`
 }
 
 // User provided metadata stored as key-value pairs. This data type is not supported
-// in Vertex AI.
+// in Gemini platform.
 type CustomMetadata struct {
 	// Required. The key of the metadata to store.
 	Key string `json:"key,omitempty"`
@@ -7555,11 +7562,11 @@ type ListFileSearchStoresResponse struct {
 type WhiteSpaceConfig struct {
 	// Optional. Maximum number of tokens per chunk.
 	MaxTokensPerChunk *int32 `json:"maxTokensPerChunk,omitempty"`
-	// Optional. Maximum number of overlapping tokens between two adjacent chunks.
+	// Maximum number of overlapping tokens between two adjacent chunks.
 	MaxOverlapTokens *int32 `json:"maxOverlapTokens,omitempty"`
 }
 
-// Config for telling the service how to chunk the file.
+// Parameters for telling the service how to chunk the file.
 type ChunkingConfig struct {
 	// Optional. White space chunking configuration.
 	WhiteSpaceConfig *WhiteSpaceConfig `json:"whiteSpaceConfig,omitempty"`
@@ -7871,9 +7878,9 @@ type ListFilesResponse struct {
 	// Optional. Used to retain the full HTTP response.
 	SDKHTTPResponse *HTTPResponse `json:"sdkHttpResponse,omitempty"`
 	// A token that can be sent as a `page_token` into a subsequent `ListFiles` call. This
-	// field is not supported in Vertex AI.
+	// field is not supported in Gemini platform.
 	NextPageToken string `json:"nextPageToken,omitempty"`
-	// The list of `File`s. This field is not supported in Vertex AI.
+	// The list of `File`s. This field is not supported in Gemini platform.
 	Files []*File `json:"files,omitempty"`
 	// The files. This field is not supported in Gemini API.
 	Data []*ClaudeFile `json:"data,omitempty"`
@@ -7933,7 +7940,7 @@ type RegisterFilesConfig struct {
 type RegisterFilesResponse struct {
 	// Optional. Used to retain the full HTTP response.
 	SDKHTTPResponse *HTTPResponse `json:"sdkHttpResponse,omitempty"`
-	// The registered files.
+	// The registered files to be used when calling GenerateContent.
 	Files []*File `json:"files,omitempty"`
 }
 
@@ -7974,7 +7981,7 @@ type BatchJobSource struct {
 type VertexMultimodalDatasetDestination struct {
 	// Optional. The BigQuery destination for the multimodal dataset.
 	BigqueryDestination string `json:"bigqueryDestination,omitempty"`
-	// Optional. The display name of the multimodal dataset.
+	// Optional. Display name of the output dataset.
 	DisplayName string `json:"displayName,omitempty"`
 }
 

@@ -22,13 +22,14 @@ import (
 
 // NoulAnswer - Calibrated result for a `NoulQuestion`.
 type NoulAnswer struct {
-	// Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-	// probability of the winning outcome:
+	// Required. Output only. Closed-world confidence score in `[0, 1]`:
 	// - `NoulAnswer`: `max(noul, 1 - noul)`
 	// - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-	// - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+	// - `ScoreAnswer`: depending on the model, either how tightly predictions
+	//   cluster around `score`, or `p_max` (the highest probability in
+	//   `probabilities`).
 	Confidence float64 `json:"confidence"`
-	// Required. Output only. Calibrated probability `P(true)` in `[0.01, 0.99]`.
+	// Required. Output only. Calibrated probability `P(true)` in `[0, 1]`.
 	Noul float64 `json:"noul"`
 	//lint:ignore U1000 accessed via reflection for JSON marshaling
 	type_ string `const:"noul" json:"type"`

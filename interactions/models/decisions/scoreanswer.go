@@ -22,11 +22,12 @@ import (
 
 // ScoreAnswer - Calibrated result for a `ScoreQuestion`.
 type ScoreAnswer struct {
-	// Required. Output only. Closed-world confidence score in `[0, 1]`, equal to the calibrated
-	// probability of the winning outcome:
+	// Required. Output only. Closed-world confidence score in `[0, 1]`:
 	// - `NoulAnswer`: `max(noul, 1 - noul)`
 	// - `ChoiceAnswer`: `p_max` (the probability of `choice`)
-	// - `ScoreAnswer`: `p_max` (the highest probability in `probabilities`).
+	// - `ScoreAnswer`: depending on the model, either how tightly predictions
+	//   cluster around `score`, or `p_max` (the highest probability in
+	//   `probabilities`).
 	Confidence float64 `json:"confidence"`
 	// Required. Output only. Rubric description for each non-empty 0-based level index.
 	Legend map[string]string `json:"legend"`

@@ -25,7 +25,10 @@ jobs:
         run: go vet -structtag=false ./...
 
       - name: Test
-        run: go test --mode=unit -v ./...
+        run: go test -v . --mode=unit
+
+      - name: Test subpackages
+        run: go test -v ./tokenizer ./interactions/...
   # go_tests_mac_latest:
   #   runs-on: macos-latest
   #   steps:
@@ -41,7 +44,10 @@ jobs:
   #       run: go vet ./...
 
   #     - name: Test
-  #       run: go test --mode=unit -v ./...
+  #       run: go test -v . --mode=unit
+
+  #     - name: Test subpackages
+  #       run: go test -v ./tokenizer ./interactions/...
   go_tests_linux_latest:
     runs-on: ubuntu-latest
     steps:
@@ -58,7 +64,10 @@ jobs:
         run: go vet -structtag=false ./...
 
       - name: Test
-        run: go test --mode=unit -v ./...
+        run: go test -v . --mode=unit
+
+      - name: Test subpackages
+        run: go test -v ./tokenizer ./interactions/...
   go_tests:
     runs-on: windows-latest
     steps:
@@ -75,7 +84,10 @@ jobs:
         run: go vet -structtag=false ./...
 
       - name: Test
-        run: go test --mode=unit -v ./...
+        run: go test -v . --mode=unit
+
+      - name: Test subpackages
+        run: go test -v ./tokenizer ./interactions/...
   go_tests_mac:
     # TODO: Change to macos-latest once hanging issue is resolved.
     runs-on: ubuntu-latest
@@ -93,7 +105,10 @@ jobs:
         run: go vet -structtag=false ./...
 
       - name: Test
-        run: go test --mode=unit -v ./...
+        run: go test -v . --mode=unit
+
+      - name: Test subpackages
+        run: go test -v ./tokenizer ./interactions/...
   go_tests_linux:
     runs-on: ubuntu-latest
     steps:
@@ -110,7 +125,10 @@ jobs:
         run: go vet -structtag=false ./...
 
       - name: Test
-        run: go test --mode=unit -v ./...
+        run: go test -v . --mode=unit
+
+      - name: Test subpackages
+        run: go test -v ./tokenizer ./interactions/...
   lint:
     runs-on: ubuntu-latest
     steps:

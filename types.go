@@ -39,6 +39,20 @@ const (
 	DocumentMetadataContentLayerPageText DocumentMetadataContentLayer = "PAGE_TEXT"
 )
 
+// How the model uses this image.
+type ImageReferenceType string
+
+const (
+	// Default value. No masked-editing role is assigned to the image.
+	ImageReferenceTypeUnspecified ImageReferenceType = "REFERENCE_TYPE_UNSPECIFIED"
+	// The image to edit; the mask is applied to it. At most one per turn. If no image is
+	// marked, the model selects the image to edit.
+	ImageReferenceTypeBaseImage ImageReferenceType = "BASE_IMAGE"
+	// A mask over the base image. White pixels mark the area to edit. Exactly one per masked
+	// edit; must match the base image's size.
+	ImageReferenceTypeMask ImageReferenceType = "MASK"
+)
+
 // The strategy used by the model to process this part's media. This field is only meaningful
 // for video parts (`inline_data` or `file_data` with a video MIME type). Non-video
 // parts ignore this field.
@@ -366,6 +380,39 @@ const (
 	ProminentPeopleBlockProminentPeople ProminentPeople = "BLOCK_PROMINENT_PEOPLE"
 )
 
+// Background transparency mode for generated images.
+type Background string
+
+const (
+	// Default value. Treated as `AUTO`.
+	BackgroundUnspecified Background = "BACKGROUND_UNSPECIFIED"
+	// The model automatically decides whether the background is transparent or opaque based
+	// on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`,
+	// or unset (when unset, transparent images are returned as `image/png` and opaque images
+	// as `image/jpeg`).
+	BackgroundAuto Background = "AUTO"
+	// Generates an image with a transparent background. Supported when the output MIME
+	// type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT`
+	// when the output MIME type is `image/jpeg`.
+	BackgroundTransparent Background = "TRANSPARENT"
+	// Generates an image with an opaque background.
+	BackgroundOpaque Background = "OPAQUE"
+)
+
+// Optional image task.
+// If not set, the model decides what to do from the prompt and input images.
+type ImageTask string
+
+const (
+	// The model decides what to do from the prompt and input images.
+	ImageTaskUnspecified ImageTask = "TASK_UNSPECIFIED"
+	// Upscales the input images to `image_size` without changing their content. Returns
+	// one image per input image, in input order.
+	ImageTaskUpscale ImageTask = "UPSCALE"
+	// Generates an image as separate SVG layers.
+	ImageTaskSvgLayering ImageTask = "SVG_LAYERING"
+)
+
 // The harm category to be blocked.
 type HarmCategory string
 
@@ -462,6 +509,18 @@ const (
 	AudioTranscriptionConfigModeVerbatim AudioTranscriptionConfigMode = "VERBATIM"
 	// Smart transcription mode.
 	AudioTranscriptionConfigModeSmart AudioTranscriptionConfigMode = "SMART"
+)
+
+// Request-level prefix caching mode. Omitting `cache_control` applies the project or
+// platform default. This enum is not supported in Gemini platform.
+type RequestCacheControlMode string
+
+const (
+	// Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided
+	// on the request.
+	RequestCacheControlModeUnspecified RequestCacheControlMode = "MODE_UNSPECIFIED"
+	// Disables all cache writes for this request while still allowing cached-read lookups.
+	RequestCacheControlModeOff RequestCacheControlMode = "OFF"
 )
 
 // The reason why the model stopped generating tokens. If empty, the model has not stopped
@@ -1025,20 +1084,6 @@ const (
 	PartMediaResolutionLevelMediaResolutionUltraHigh PartMediaResolutionLevel = "MEDIA_RESOLUTION_ULTRA_HIGH"
 )
 
-// How the model uses this image.
-type ImageReferenceType string
-
-const (
-	// Default value. No masked-editing role is assigned to the image.
-	ImageReferenceTypeUnspecified ImageReferenceType = "REFERENCE_TYPE_UNSPECIFIED"
-	// The image to edit; the mask is applied to it. At most one per turn. If no image is
-	// marked, the model selects the image to edit.
-	ImageReferenceTypeBaseImage ImageReferenceType = "BASE_IMAGE"
-	// A mask over the base image. White pixels mark the area to edit. Exactly one per masked
-	// edit; must match the base image's size.
-	ImageReferenceTypeMask ImageReferenceType = "MASK"
-)
-
 // Resource scope.
 type ResourceScope string
 
@@ -1059,52 +1104,6 @@ const (
 	FeatureSelectionPreferencePrioritizeQuality FeatureSelectionPreference = "PRIORITIZE_QUALITY"
 	FeatureSelectionPreferenceBalanced          FeatureSelectionPreference = "BALANCED"
 	FeatureSelectionPreferencePrioritizeCost    FeatureSelectionPreference = "PRIORITIZE_COST"
-)
-
-// Background transparency mode for generated images.
-type Background string
-
-const (
-	// Default value. Treated as `AUTO`.
-	BackgroundUnspecified Background = "BACKGROUND_UNSPECIFIED"
-	// The model automatically decides whether the background is transparent or opaque based
-	// on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`,
-	// or unset (when unset, transparent images are returned as `image/png` and opaque images
-	// as `image/jpeg`).
-	BackgroundAuto Background = "AUTO"
-	// Generates an image with a transparent background. Supported when the output MIME
-	// type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT`
-	// when the output MIME type is `image/jpeg`.
-	BackgroundTransparent Background = "TRANSPARENT"
-	// Generates an image with an opaque background.
-	BackgroundOpaque Background = "OPAQUE"
-)
-
-// Optional image task.
-// If not set, the model decides what to do from the prompt and input images.
-type ImageTask string
-
-const (
-	// The model decides what to do from the prompt and input images.
-	ImageTaskUnspecified ImageTask = "TASK_UNSPECIFIED"
-	// Upscales the input images to `image_size` without changing their content. Returns
-	// one image per input image, in input order.
-	ImageTaskUpscale ImageTask = "UPSCALE"
-	// Generates an image as separate SVG layers.
-	ImageTaskSvgLayering ImageTask = "SVG_LAYERING"
-)
-
-// Request-level prefix caching mode.
-// Omitting `cache_control` applies the project or platform default. This enum is
-// not supported in Gemini platform.
-type RequestCacheControlMode string
-
-const (
-	// Unspecified caching mode. Set `mode` explicitly when `cache_control` is provided
-	// on the request.
-	RequestCacheControlModeUnspecified RequestCacheControlMode = "MODE_UNSPECIFIED"
-	// Disables all cache writes for this request while still allowing cached-read lookups.
-	RequestCacheControlModeOff RequestCacheControlMode = "OFF"
 )
 
 // Enum representing the Gemini platform embedding API to use.
@@ -3186,14 +3185,6 @@ type GenerationOutputConfig struct {
 	OutputURIPrefix string `json:"outputUriPrefix,omitempty"`
 }
 
-// Request-level prefix caching controls.
-// This data type is not supported in Gemini platform.
-type RequestCacheControl struct {
-	// Optional. Required. Request-level prefix caching mode. Omitting `cache_control` applies
-	// the project or platform default.
-	Mode RequestCacheControlMode `json:"mode,omitempty"`
-}
-
 // The configuration for automated routing. When automated routing is specified, the
 // routing will be determined by the pretrained routing model and customer provided
 // model routing preference. This data type is not supported in Gemini API.
@@ -3339,6 +3330,14 @@ type AudioTranscriptionConfig struct {
 	// emits the complete replacement text in the candidate response rather than appending
 	// to it.
 	SourceText string `json:"sourceText,omitempty"`
+}
+
+// Request-level prefix caching controls. This data type is not supported in Gemini
+// platform.
+type RequestCacheControl struct {
+	// Required. Request-level prefix caching mode. Omitting `cache_control` applies the
+	// project or platform default.
+	Mode RequestCacheControlMode `json:"mode,omitempty"`
 }
 
 // Optional model configuration parameters.

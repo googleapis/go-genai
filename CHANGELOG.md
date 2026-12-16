@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.84.0](https://github.com/googleapis/go-genai/compare/v1.83.0...v1.84.0) (2026-12-16)
+
+
+### Features
+
+* expose "auto" video processing mode in Interactions API SDKs ([cc4bd24](https://github.com/googleapis/go-genai/commit/cc4bd248112b92db6695e01ca35b59830e21c6bd))
+
+
+### Bug Fixes
+
+* allow multiSpeakerVoiceConfig in Live API speechConfig ([bbe2159](https://github.com/googleapis/go-genai/commit/bbe2159bd4ba6d1a08e9aca52ecf140185869a02))
+
 ## [1.83.0](https://github.com/googleapis/go-genai/compare/v1.82.0...v1.83.0) (2026-12-15)
 
 

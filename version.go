@@ -16,5 +16,5 @@ package genai
 
 var (
 	// Version is the version of the SDK.
-	version = "1.83.0" // x-release-please-version
+	version = "1.84.0" // x-release-please-version
 )

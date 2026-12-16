@@ -28,7 +28,18 @@ go get google.golang.org/genai
 -   **Incorrect:** `import "github.com/google/generative-ai-go/genai"` -> **Correct:** `import "google.golang.org/genai"`
 -   **Incorrect:** `genai.NewClient(ctx, option.WithAPIKey(...))` -> **Correct:** `genai.NewClient(ctx, &genai.ClientConfig{APIKey: "...", Backend: genai.BackendGeminiAPI})`
 -   **Incorrect:** `model := client.GenerativeModel(...)`
--   **Incorrect:** `model.GenerateContent(...)` -> **Correct:** `client.Models.GenerateContent(ctx, modelName, contents, config)`
+-   **Incorrect:** `model.GenerateContent(...)` -> **Correct:** `client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body})`
+
+**Which API to use:**
+
+-   **Default for new code:** the Interactions API (`client.Interactions.Create`).
+    It is the standard interface for Gemini models and agents and covers text,
+    streaming, server-side multi-turn state, tools, structured output, and
+    multimodal input. See [Interactions API](#interactions-api-default-for-new-code).
+-   **generateContent:** `client.Models.GenerateContent` and `client.Chats` remain
+    fully supported. Use them only when the user asks for `generateContent` or is
+    editing existing `generateContent` code. See
+    [generateContent](#generatecontent).
 
 ## Initialization and API Key
 
@@ -79,7 +90,268 @@ client, err := genai.NewClient(ctx, nil)
     -   **Prohibited:** `gemini-1.5-pro`
     -   **Prohibited:** `gemini-pro`
 
-## Basic Inference (Text Generation)
+## Interactions API (Default for New Code)
+
+Use `client.Interactions.Create` for all new code. Build the request with the
+`interactions` and `operations` packages and read the result from
+`res.Interaction`.
+
+```go
+import (
+	"google.golang.org/genai"
+	"google.golang.org/genai/interactions/models/interactions"
+	"google.golang.org/genai/interactions/models/operations"
+)
+```
+
+### Basic Inference (Text Generation)
+
+```go
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model: interactions.ModelGemini4Hydrogen,
+	Input: genai.Ptr(interactions.NewInteractionsInput("Why is the sky blue?")),
+})
+res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body})
+if err != nil {
+	log.Fatal(err)
+}
+
+if res.Interaction != nil && res.Interaction.OutputText != nil {
+	fmt.Println(*res.Interaction.OutputText)
+}
+```
+
+### System Instructions
+
+```go
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:             interactions.ModelGemini4Hydrogen,
+	Input:             genai.Ptr(interactions.NewInteractionsInput("Explain quantum physics.")),
+	SystemInstruction: genai.Ptr("You are a pirate."),
+})
+```
+
+### Multi-turn Conversation (Server-side State)
+
+Pass the previous interaction's ID instead of resending history.
+
+```go
+body1 := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model: interactions.ModelGemini4Hydrogen,
+	Input: genai.Ptr(interactions.NewInteractionsInput("I have a cat named Whiskers.")),
+})
+res1, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body1})
+if err != nil {
+	log.Fatal(err)
+}
+if res1.Interaction == nil || res1.Interaction.ID == nil {
+	log.Fatal("first interaction returned no ID")
+}
+
+body2 := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:                 interactions.ModelGemini4Hydrogen,
+	Input:                 genai.Ptr(interactions.NewInteractionsInput("What is my pet's name?")),
+	PreviousInteractionID: res1.Interaction.ID,
+})
+res2, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body2})
+if err != nil {
+	log.Fatal(err)
+}
+if res2.Interaction != nil && res2.Interaction.OutputText != nil {
+	fmt.Println(*res2.Interaction.OutputText)
+}
+```
+
+### Streaming
+
+```go
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:  interactions.ModelGemini4Hydrogen,
+	Input:  genai.Ptr(interactions.NewInteractionsInput("Write a long story.")),
+	Stream: genai.Ptr(true),
+})
+res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body})
+if err != nil {
+	log.Fatal(err)
+}
+
+stream := res.InteractionSSEStreamEvent
+if stream == nil {
+	log.Fatal("response was not a stream")
+}
+defer stream.Close()
+for stream.Next() {
+	event := stream.Value()
+	if event == nil {
+		continue
+	}
+	if delta := event.GetDataStepDelta(); delta != nil {
+		if text := delta.GetDeltaText(); text != nil {
+			fmt.Print(text.GetText())
+		}
+	}
+}
+if err := stream.Err(); err != nil {
+	log.Fatal(err)
+}
+```
+
+### Multimodal Inputs
+
+Pass a list of content items. Images are base64-encoded.
+
+```go
+data, _ := os.ReadFile("image.jpg")
+contents := []interactions.Content{
+	interactions.NewContent(interactions.TextContent{Text: "Describe this image."}),
+	interactions.NewContent(interactions.ImageContent{
+		Data:     genai.Ptr(base64.StdEncoding.EncodeToString(data)),
+		MimeType: interactions.ImageContentMimeTypeImageJpeg.ToPointer(),
+	}),
+}
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model: interactions.ModelGemini4Hydrogen,
+	Input: genai.Ptr(interactions.NewInteractionsInput(contents)),
+})
+```
+
+### Structured Outputs (JSON Schema)
+
+```go
+schema := map[string]any{
+	"type": "object",
+	"properties": map[string]any{
+		"name":        map[string]any{"type": "string"},
+		"ingredients": map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
+	},
+	"required": []string{"name", "ingredients"},
+}
+responseFormat := interactions.NewCreateModelInteractionResponseFormat(
+	interactions.NewResponseFormat(interactions.TextResponseFormat{
+		MimeType: interactions.TextResponseFormatMimeTypeApplicationJSON.ToPointer(),
+		Schema:   schema,
+	}),
+)
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:          interactions.ModelGemini4Hydrogen,
+	Input:          genai.Ptr(interactions.NewInteractionsInput("Recipe for cookies")),
+	ResponseFormat: &responseFormat,
+})
+```
+
+### Function Calling
+
+Declare the function, read each `FunctionCallStep`, run the function yourself,
+then send a `FunctionResultStep` with the matching `CallID` in a follow-up call.
+
+```go
+tool := interactions.NewTool(interactions.Function{
+	Name:        genai.Ptr("get_weather"),
+	Description: genai.Ptr("Get weather for a city"),
+	Parameters: map[string]any{
+		"type":       "object",
+		"properties": map[string]any{"city": map[string]any{"type": "string"}},
+		"required":   []string{"city"},
+	},
+})
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model: interactions.ModelGemini4Hydrogen,
+	Input: genai.Ptr(interactions.NewInteractionsInput("Weather in London?")),
+	Tools: []interactions.Tool{tool},
+})
+res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body})
+if err != nil {
+	log.Fatal(err)
+}
+if res.Interaction == nil {
+	log.Fatal("no interaction returned")
+}
+
+var results []interactions.Step
+for _, step := range res.Interaction.Steps {
+	if call := step.FunctionCallStep; call != nil {
+		// Run your function with call.Name and call.Arguments.
+		result := `{"temperature": "15C", "condition": "cloudy"}`
+		results = append(results, interactions.NewStep(interactions.FunctionResultStep{
+			CallID: call.ID,
+			Name:   genai.Ptr(call.Name),
+			Result: interactions.NewFunctionResultStepResultUnion(result),
+		}))
+	}
+}
+
+// The model can answer directly without calling a function.
+if len(results) == 0 {
+	if res.Interaction.OutputText != nil {
+		fmt.Println(*res.Interaction.OutputText)
+	}
+	return
+}
+
+// Send the results back, continuing the same conversation.
+body2 := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:                 interactions.ModelGemini4Hydrogen,
+	Input:                 genai.Ptr(interactions.NewInteractionsInput(results)),
+	Tools:                 []interactions.Tool{tool},
+	PreviousInteractionID: res.Interaction.ID,
+})
+res2, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body2})
+if err != nil {
+	log.Fatal(err)
+}
+if res2.Interaction != nil && res2.Interaction.OutputText != nil {
+	fmt.Println(*res2.Interaction.OutputText)
+}
+```
+
+### Grounding (Google Search)
+
+```go
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model: interactions.ModelGemini4Hydrogen,
+	Input: genai.Ptr(interactions.NewInteractionsInput("Latest news?")),
+	Tools: []interactions.Tool{interactions.NewTool(interactions.GoogleSearch{})},
+})
+```
+
+### Image Generation
+
+Request image output with an `ImageResponseFormat` and read the result from
+`OutputImage` (base64 data).
+
+```go
+responseFormat := interactions.NewCreateModelInteractionResponseFormat(
+	interactions.NewResponseFormat(interactions.ImageResponseFormat{
+		MimeType: interactions.ImageResponseFormatMimeTypeImagePng.ToPointer(),
+	}),
+)
+body := operations.NewCreateInteractionRequestBody(interactions.CreateModelInteraction{
+	Model:          interactions.ModelGeminiNanoBanana21,
+	Input:          genai.Ptr(interactions.NewInteractionsInput("A futuristic city")),
+	ResponseFormat: &responseFormat,
+})
+res, err := client.Interactions.Create(ctx, operations.CreateInteractionRequest{Body: body})
+if err != nil {
+	log.Fatal(err)
+}
+
+if res.Interaction == nil {
+	log.Fatal("no interaction returned")
+}
+if img := res.Interaction.OutputImage; img != nil && img.Data != nil {
+	data, err := base64.StdEncoding.DecodeString(*img.Data)
+	if err != nil {
+		log.Fatal(err)
+	}
+	os.WriteFile("output.png", data, 0644)
+}
+```
+
+## generateContent
+
+`client.Models.GenerateContent` remains fully supported. For new code, we recommend the [Interactions API](#interactions-api-default-for-new-code).
+
+### Basic Inference (Text Generation)
 
 Calls are stateless using the `client.Models` accessor. Use `genai.Text("...")` for simple prompts.
 
@@ -92,11 +364,11 @@ if err != nil {
 fmt.Println(result.Text())
 ```
 
-## Multimodal Inputs
+### Multimodal Inputs
 
 Pass images as bytes or file URIs.
 
-### Using Bytes
+#### Using Bytes
 
 ```go
 data, _ := os.ReadFile("image.jpg")
@@ -109,7 +381,7 @@ contents := []*genai.Content{{Parts: parts}}
 result, err := client.Models.GenerateContent(ctx, "gemini-3-flash-preview", contents, nil)
 ```
 
-### File API (For Large Files)
+#### File API (For Large Files)
 
 For video files or long audio, upload to the File API first.
 
@@ -126,10 +398,10 @@ contents := []*genai.Content{{Parts: parts}}
 result, err := client.Models.GenerateContent(ctx, "gemini-3-flash-preview", contents, nil)
 
 // Delete
-err = client.Files.Delete(ctx, myFile.Name, nil)
+_, err = client.Files.Delete(ctx, myFile.Name, nil)
 ```
 
-## Advanced Capabilities
+### Advanced Capabilities
 
 ### Thinking (Reasoning)
 
@@ -283,7 +555,10 @@ result, err := client.Models.GenerateContent(ctx, "gemini-3-flash-preview", gena
 
 ## Media Generation
 
-### Generate Images
+### Generate Images (generateContent)
+
+For new code, use [Image Generation](#image-generation) with the Interactions
+API.
 
 ```go
 result, err := client.Models.GenerateContent(ctx, "gemini-2.5-flash-image", genai.Text("A futuristic city"), nil)
@@ -311,7 +586,7 @@ for !operation.Done {
 
 // Download result
 for _, v := range operation.Response.GeneratedVideos {
-	file, _ := client.Files.Download(ctx, v.Video.Name, nil)
+	file, _ := client.Files.Download(ctx, genai.NewDownloadURIFromGeneratedVideo(v), nil)
 	os.WriteFile("video.mp4", file, 0644)
 }
 ```

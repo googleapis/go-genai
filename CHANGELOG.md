@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.85.0](https://github.com/googleapis/go-genai/compare/v1.84.0...v1.85.0) (2026-12-18)
+
+
+### Features
+
+* **interactions:** update sdk model enum ([220a1f0](https://github.com/googleapis/go-genai/commit/220a1f0b83455aa3ff17518b28794ddc37ca33dd))
+* **interactions:** update sdk model enum ([6993528](https://github.com/googleapis/go-genai/commit/69935288a40619f90550b59365420fbc8614939a))
+
 ## [1.84.0](https://github.com/googleapis/go-genai/compare/v1.83.0...v1.84.0) (2026-12-16)
 
 

@@ -27,28 +27,30 @@ import (
 type AnnotationType string
 
 const (
-	AnnotationTypeFileCitation   AnnotationType = "file_citation"
-	AnnotationTypePlaceCitation  AnnotationType = "place_citation"
-	AnnotationTypeSpeechMetadata AnnotationType = "speech_metadata"
-	AnnotationTypeURLCitation    AnnotationType = "url_citation"
-	AnnotationTypeWordInfo       AnnotationType = "word_info"
-	AnnotationTypeUnknown        AnnotationType = "UNKNOWN"
+	AnnotationTypeFileCitation       AnnotationType = "file_citation"
+	AnnotationTypePlaceCitation      AnnotationType = "place_citation"
+	AnnotationTypeRecitationCitation AnnotationType = "recitation_citation"
+	AnnotationTypeSpeechMetadata     AnnotationType = "speech_metadata"
+	AnnotationTypeURLCitation        AnnotationType = "url_citation"
+	AnnotationTypeWordInfo           AnnotationType = "word_info"
+	AnnotationTypeUnknown            AnnotationType = "UNKNOWN"
 )
 
 // Annotation - Citation information for model-generated content.
 type Annotation struct {
-	FileCitation     *FileCitation     `queryParam:"inline" union:"member"`
-	PlaceCitation    *PlaceCitation    `queryParam:"inline" union:"member"`
-	SpeechAnnotation *SpeechAnnotation `queryParam:"inline" union:"member"`
-	URLCitation      *URLCitation      `queryParam:"inline" union:"member"`
-	WordInfo         *WordInfo         `queryParam:"inline" union:"member"`
-	UnknownRaw       json.RawMessage   `json:"-" union:"unknown"`
+	FileCitation       *FileCitation       `queryParam:"inline" union:"member"`
+	PlaceCitation      *PlaceCitation      `queryParam:"inline" union:"member"`
+	RecitationCitation *RecitationCitation `queryParam:"inline" union:"member"`
+	SpeechAnnotation   *SpeechAnnotation   `queryParam:"inline" union:"member"`
+	URLCitation        *URLCitation        `queryParam:"inline" union:"member"`
+	WordInfo           *WordInfo           `queryParam:"inline" union:"member"`
+	UnknownRaw         json.RawMessage     `json:"-" union:"unknown"`
 
 	Type AnnotationType
 }
 
 type AnnotationMember interface {
-	FileCitation | PlaceCitation | SpeechAnnotation | URLCitation | WordInfo
+	FileCitation | PlaceCitation | RecitationCitation | SpeechAnnotation | URLCitation | WordInfo
 }
 
 func NewAnnotation[T AnnotationMember](val T) Annotation {
@@ -64,6 +66,12 @@ func NewAnnotation[T AnnotationMember](val T) Annotation {
 		return Annotation{
 			PlaceCitation: &v,
 			Type:          typ,
+		}
+	case RecitationCitation:
+		typ := AnnotationTypeRecitationCitation
+		return Annotation{
+			RecitationCitation: &v,
+			Type:               typ,
 		}
 	case SpeechAnnotation:
 		typ := AnnotationTypeSpeechMetadata
@@ -149,6 +157,15 @@ func (u *Annotation) UnmarshalJSON(data []byte) (err error) {
 		u.PlaceCitation = placeCitation
 		u.Type = AnnotationTypePlaceCitation
 		return nil
+	case "recitation_citation":
+		recitationCitation := new(RecitationCitation)
+		if err := utils.UnmarshalJSON(data, &recitationCitation, "", true, nil); err != nil {
+			return fmt.Errorf("could not unmarshal `%s` into expected (Type == recitation_citation) type RecitationCitation within Annotation: %w", string(data), err)
+		}
+
+		u.RecitationCitation = recitationCitation
+		u.Type = AnnotationTypeRecitationCitation
+		return nil
 	case "speech_metadata":
 		speechAnnotation := new(SpeechAnnotation)
 		if err := utils.UnmarshalJSON(data, &speechAnnotation, "", true, nil); err != nil {
@@ -191,6 +208,10 @@ func (u Annotation) MarshalJSON() ([]byte, error) {
 
 	if u.PlaceCitation != nil {
 		return utils.MarshalJSON(u.PlaceCitation, "", true)
+	}
+
+	if u.RecitationCitation != nil {
+		return utils.MarshalJSON(u.RecitationCitation, "", true)
 	}
 
 	if u.SpeechAnnotation != nil {

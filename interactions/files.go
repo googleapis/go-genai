@@ -277,15 +277,62 @@ func (s *Files) List(ctx context.Context, request operations.GetEnvironmentFiles
 
 }
 
+func validateEnvironmentID(environment string) (string, error) {
+	envID := strings.TrimPrefix(environment, "environments/")
+	if envID == "" {
+		return "", errors.New("environment is required")
+	}
+	for i := 0; i < len(envID); i++ {
+		c := envID[i]
+		if c == '/' || c == '\\' || c == '?' || c == '#' || c == '%' || c == '{' || c == '}' || c < 0x20 || c == 0x7f {
+			return "", fmt.Errorf("invalid environment identifier: %q", environment)
+		}
+	}
+	baseSegment := envID
+	if idx := strings.IndexByte(envID, ';'); idx >= 0 {
+		baseSegment = envID[:idx]
+	}
+	if baseSegment == "." || baseSegment == ".." {
+		return "", fmt.Errorf("invalid environment identifier: %q", environment)
+	}
+	return envID, nil
+}
+
+func validateEnvironmentFilePath(path string) (string, error) {
+	cleanPath := strings.TrimLeft(path, "/")
+	if cleanPath == "" {
+		return "", errors.New("path is required")
+	}
+	if strings.HasSuffix(cleanPath, "/") {
+		return "", fmt.Errorf("invalid environment file path: %q", path)
+	}
+	for i := 0; i < len(cleanPath); i++ {
+		c := cleanPath[i]
+		if c == '\\' || c == '?' || c == '#' || c == '%' || c == '{' || c == '}' || c < 0x20 || c == 0x7f {
+			return "", fmt.Errorf("invalid environment file path (disallowed character): %q", path)
+		}
+	}
+	for _, segment := range strings.Split(cleanPath, "/") {
+		baseSegment := segment
+		if idx := strings.IndexByte(segment, ';'); idx >= 0 {
+			baseSegment = segment[:idx]
+		}
+		if segment == "" || baseSegment == "." || baseSegment == ".." {
+			return "", fmt.Errorf("invalid environment file path (path traversal): %q", path)
+		}
+	}
+	return cleanPath, nil
+}
+
 // Upload uploads a file or extracts an archive inside an environment workspace using chunked resumable upload.
 func (s *Files) Upload(ctx context.Context, request operations.UploadEnvironmentFileRequest, opts ...operations.Option) (*operations.UploadEnvironmentFileResponse, error) {
-	envID := strings.TrimPrefix(request.Environment, "environments/")
-	cleanPath := strings.TrimPrefix(request.Path, "/")
-	if envID == "" {
-		return nil, errors.New("environment is required")
+	envID, err := validateEnvironmentID(request.Environment)
+	if err != nil {
+		return nil, err
 	}
-	if cleanPath == "" {
-		return nil, errors.New("path is required")
+	cleanPath, err := validateEnvironmentFilePath(request.Path)
+	if err != nil {
+		return nil, err
 	}
 
 	var sizeBytes int64
@@ -592,13 +639,13 @@ func (s *Files) Download(ctx context.Context, environment string, path string, o
 
 // DownloadStream downloads file content from an environment workspace as a stream (io.ReadCloser).
 func (s *Files) DownloadStream(ctx context.Context, environment string, path string, opts ...operations.Option) (io.ReadCloser, error) {
-	envID := strings.TrimPrefix(environment, "environments/")
-	cleanPath := strings.TrimPrefix(path, "/")
-	if envID == "" {
-		return nil, errors.New("environment is required")
+	envID, err := validateEnvironmentID(environment)
+	if err != nil {
+		return nil, err
 	}
-	if cleanPath == "" {
-		return nil, errors.New("path is required")
+	cleanPath, err := validateEnvironmentFilePath(path)
+	if err != nil {
+		return nil, err
 	}
 
 	o := operations.Options{}

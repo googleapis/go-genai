@@ -1688,7 +1688,9 @@ func TestUploadMissingStatusHeaderReportsLastResponse(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				atomic.AddInt32(&calls, 1)
 				w.WriteHeader(tt.statusCode)
-				io.WriteString(w, tt.body)
+				if _, err := io.WriteString(w, tt.body); err != nil {
+					t.Errorf("failed to write response body: %v", err)
+				}
 			}))
 			defer server.Close()
 

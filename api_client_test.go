@@ -1081,6 +1081,43 @@ func TestBuildRequest(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "With client-level ExtrasRequestProvider",
+			clientConfig: &ClientConfig{
+				APIKey:     "test-api-key",
+				Backend:    BackendGeminiAPI,
+				HTTPClient: &http.Client{},
+				HTTPOptions: HTTPOptions{
+					ExtrasRequestProvider: func(body map[string]any) map[string]any {
+						body["client_key"] = "client_value"
+						return body
+					},
+				},
+			},
+			path:   "models/test-model:generateContent",
+			body:   map[string]any{"original_key": "original_value"},
+			method: "POST",
+			httpOptions: &HTTPOptions{
+				BaseURL:    "https://generativelanguage.googleapis.com",
+				APIVersion: "v1beta",
+			},
+			want: &http.Request{
+				Method: "POST",
+				URL: &url.URL{
+					Scheme: "https",
+					Host:   "generativelanguage.googleapis.com",
+					Path:   "/v1beta/models/test-model:generateContent",
+				},
+				Header: http.Header{
+					"Content-Type":      []string{"application/json"},
+					"X-Goog-Api-Key":    []string{"test-api-key"},
+					"User-Agent":        []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())},
+					"X-Goog-Api-Client": []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())},
+				},
+				Body: io.NopCloser(strings.NewReader("{\"client_key\":\"client_value\",\"original_key\":\"original_value\"}\n")),
+			},
+			wantErr: false,
+		},
+		{
 			name: "With timeout",
 			clientConfig: &ClientConfig{
 				APIKey:     "test-api-key",
@@ -1330,6 +1367,19 @@ func TestPatchHTTPOptions(t *testing.T) {
 				Headers:               http.Header{"H1": []string{"v1"}, "H2": []string{"v2-patched"}, "H3": []string{"v3"}, "User-Agent": []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())}, "X-Goog-Api-Client": []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())}},
 				Timeout:               &timeout2,
 				ExtrasRequestProvider: dummyExtrasProvider2,
+			},
+		},
+		{
+			name: "client-level ExtrasRequestProvider only",
+			options: HTTPOptions{
+				BaseURL:               "base",
+				ExtrasRequestProvider: dummyExtrasProvider1,
+			},
+			patchOptions: HTTPOptions{},
+			want: &HTTPOptions{
+				BaseURL:               "base",
+				Headers:               http.Header{"User-Agent": []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())}, "X-Goog-Api-Client": []string{fmt.Sprintf("google-genai-sdk/%s gl-go/%s", version, runtime.Version())}},
+				ExtrasRequestProvider: dummyExtrasProvider1,
 			},
 		},
 		{

@@ -392,6 +392,14 @@ type CreateModelInteraction struct {
 	Model Model `json:"model"`
 	// The ID of the previous interaction, if any.
 	PreviousInteractionID *string `json:"previous_interaction_id,omitzero"`
+	// Input only. Optional routing key to improve prefix cache hit rates across related
+	// requests. Requests sharing the same key are steered toward the same
+	// serving replica; billing remains governed by the cache TTL guarantee.
+	// Maximum length is 64 Unicode code points (exceeding returns
+	// `INVALID_ARGUMENT`); empty string is treated as unset. Not stored or
+	// inherited across `previous_interaction_id` turns. Applies to unary, SSE
+	// streaming, and `background = true` model interactions.
+	PromptCacheKey *string `json:"prompt_cache_key,omitzero"`
 	// Enforces that the generated response is a JSON object that complies with
 	// the JSON schema specified in this field.
 	ResponseFormat *CreateModelInteractionResponseFormat `json:"response_format,omitzero"`
@@ -497,6 +505,13 @@ func (c *CreateModelInteraction) GetPreviousInteractionID() *string {
 		return nil
 	}
 	return c.PreviousInteractionID
+}
+
+func (c *CreateModelInteraction) GetPromptCacheKey() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PromptCacheKey
 }
 
 func (c *CreateModelInteraction) GetResponseFormat() *CreateModelInteractionResponseFormat {

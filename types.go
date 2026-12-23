@@ -308,6 +308,23 @@ const (
 	BehaviorNonBlocking Behavior = "NON_BLOCKING"
 )
 
+// Specifies whether the model gives an interim response before calling this function.
+// This is a hint to the model, so the behavior is best effort. This field is currently
+// only supported by the BidiGenerateContent method. This enum is not supported in Gemini
+// API.
+type InterimResponse string
+
+const (
+	// Defaults to `AUTO`.
+	InterimResponseUnspecified InterimResponse = "INTERIM_RESPONSE_UNSPECIFIED"
+	// Uses the model's default behavior.
+	InterimResponseAuto InterimResponse = "AUTO"
+	// The model gives an interim response before calling the function.
+	InterimResponseEnabled InterimResponse = "ENABLED"
+	// The model calls the function without an interim response.
+	InterimResponseDisabled InterimResponse = "DISABLED"
+)
+
 // The mode of the predictor to be used in dynamic retrieval.
 type DynamicRetrievalConfigMode string
 
@@ -351,6 +368,25 @@ const (
 	ThinkingLevelXhigh ThinkingLevel = "XHIGH"
 )
 
+// Background transparency mode for generated images.
+type Background string
+
+const (
+	// Default value. Treated as `AUTO`.
+	BackgroundUnspecified Background = "BACKGROUND_UNSPECIFIED"
+	// The model automatically decides whether the background is transparent or opaque based
+	// on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`,
+	// or unset (when unset, transparent images are returned as `image/png` and opaque images
+	// as `image/jpeg`).
+	BackgroundAuto Background = "AUTO"
+	// Generates an image with a transparent background. Supported when the output MIME
+	// type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT`
+	// when the output MIME type is `image/jpeg`.
+	BackgroundTransparent Background = "TRANSPARENT"
+	// Generates an image with an opaque background.
+	BackgroundOpaque Background = "OPAQUE"
+)
+
 // Enum that controls the generation of people.
 type PersonGeneration string
 
@@ -378,25 +414,6 @@ const (
 	ProminentPeopleAllowProminentPeople ProminentPeople = "ALLOW_PROMINENT_PEOPLE"
 	// Prevents the model from generating images of prominent people.
 	ProminentPeopleBlockProminentPeople ProminentPeople = "BLOCK_PROMINENT_PEOPLE"
-)
-
-// Background transparency mode for generated images.
-type Background string
-
-const (
-	// Default value. Treated as `AUTO`.
-	BackgroundUnspecified Background = "BACKGROUND_UNSPECIFIED"
-	// The model automatically decides whether the background is transparent or opaque based
-	// on the prompt. Supported when the output MIME type is `image/png`, `image/jpeg`,
-	// or unset (when unset, transparent images are returned as `image/png` and opaque images
-	// as `image/jpeg`).
-	BackgroundAuto Background = "AUTO"
-	// Generates an image with a transparent background. Supported when the output MIME
-	// type is `image/png` or unset (unset returns `image/png`); fails with `INVALID_ARGUMENT`
-	// when the output MIME type is `image/jpeg`.
-	BackgroundTransparent Background = "TRANSPARENT"
-	// Generates an image with an opaque background.
-	BackgroundOpaque Background = "OPAQUE"
 )
 
 // Optional image task.
@@ -1988,8 +2005,10 @@ type Part struct {
 	// a tool invocation that should be executed on the server. The client is expected to
 	// echo this message back to the API.
 	ToolCall *ToolCall `json:"toolCall,omitempty"`
-	// Optional. The output from a server-side `ToolCall` execution. This field is populated
-	// by the client with the results of executing the corresponding `ToolCall`.
+	// Optional. The output from a server-side `ToolCall` execution. The server populates
+	// this field with the results of executing the corresponding `ToolCall`. The client
+	// should pass this message back to the API in a subsequent turn along with the corresponding
+	// `ToolCall`.
 	ToolResponse *ToolResponse `json:"toolResponse,omitempty"`
 	// Custom metadata associated with the Part. Agents using genai.Part as content representation
 	// may need to keep track of the additional information. For example it can be name

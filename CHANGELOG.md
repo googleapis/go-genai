@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.86.0](https://github.com/googleapis/go-genai/compare/v1.85.0...v1.86.0) (2026-12-23)
+
+
+### Features
+
+* add prompt_cache_key support to v1beta Interactions API ([092e764](https://github.com/googleapis/go-genai/commit/092e764222164cd8eec5081038c68a8e8a7d73f9))
+* update discovery doc ([4e8a276](https://github.com/googleapis/go-genai/commit/4e8a2766891070a2d268279a6c9064369da69375))
+
 ## [1.85.0](https://github.com/googleapis/go-genai/compare/v1.84.0...v1.85.0) (2026-12-18)
 
 

@@ -2,9 +2,9 @@
 name: apidiff
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 permissions:
   contents: read
-  pull-requests: write
 env:
   GOTOOLCHAIN: local
 jobs:
@@ -13,14 +13,17 @@ jobs:
         contents: read
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       with:
         ref: main
+        persist-credentials: false
     - name: Get main commit
       id: main
       run: echo "hash=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
-    - uses: actions/checkout@v4
-    - uses: actions/setup-go@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
       with:
         go-version: '1.25.x'
     - name: Get changed directories
@@ -44,61 +47,74 @@ jobs:
   apidiff:
     needs: scan_changes
     runs-on: ubuntu-latest
-    if: ${{ !needs.scan_changes.outputs.skip && !contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
-    continue-on-error: true
+    if: ${{ github.repository == 'googleapis/go-genai' && !needs.scan_changes.outputs.skip }}
     permissions:
       contents: read
-      pull-requests: write
     steps:
-    - uses: actions/setup-go@v5
+    - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
       with:
         go-version: '1.26.x'
     - name: Install latest apidiff
       run: go install golang.org/x/exp/cmd/apidiff@latest
-    - uses: actions/checkout@v4
+    - name: Checkout PR branch
+      uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       with:
-        ref: main
-    - name: Create baseline
-      id: baseline
-      run: |
-        export CHANGED=${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
-        echo pkg="${CHANGED//\//_}_pkg.main" >> $GITHUB_OUTPUT
+        fetch-depth: 2
+        path: pr-branch
+        persist-credentials: false
+    - name: Resolve base commit
+      id: base
+      run: echo "sha=$(git -C pr-branch rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+    - name: Checkout base branch
+      uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      with:
+        ref: ${{ steps.base.outputs.sha }}
+        path: base-branch
+        persist-credentials: false
     - name: Create Go package baseline
-      run: cd ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }} && apidiff -m -w ${{ steps.baseline.outputs.pkg }} .
-    - name: Upload baseline package data
-      uses: actions/upload-artifact@v4
-      with:
-        name: ${{ steps.baseline.outputs.pkg }}
-        path: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}/${{ steps.baseline.outputs.pkg }}
-        retention-days: 1
-    - uses: actions/checkout@v4
-    - name: Wait for artifact indexing
-      run: sleep 5
-    - name: Download baseline package data
-      uses: actions/download-artifact@v4
-      with:
-        name: ${{ steps.baseline.outputs.pkg }}
-        path: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
-    - name: Compare regenerated code to baseline
-      # Only ignore Go interface additions when the PR is from OwlBot as it is
-      # likely a new method added to the gRPC client stub interface, which is
-      # non-breaking.
       env:
-        PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        CHANGED_DIR: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
       run: |
-        cd ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }} && apidiff -m -incompatible ${{ steps.baseline.outputs.pkg }} . > diff.txt
-        if [[ "$PR_HEAD_REF" == owl-bot-copy ]]; then
-          sed -i '/: added/d' ./diff.txt
-        fi
+        case "$CHANGED_DIR" in
+          "$GITHUB_WORKSPACE"*) REL_DIR="${CHANGED_DIR#"$GITHUB_WORKSPACE"}" ;;
+          *) REL_DIR="/$CHANGED_DIR" ;;
+        esac
+        cd "base-branch${REL_DIR}" && apidiff -m -w /tmp/baseline.apidiff .
+    - name: Compare regenerated code to baseline
+      env:
+        CHANGED_DIR: ${{ fromJson(needs.scan_changes.outputs.changed_dirs).changed[0] }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+        PR_BODY: ${{ github.event.pull_request.body }}
+        HAS_BREAKING_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
+        IS_SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+      run: |
+        case "$CHANGED_DIR" in
+          "$GITHUB_WORKSPACE"*) REL_DIR="${CHANGED_DIR#"$GITHUB_WORKSPACE"}" ;;
+          *) REL_DIR="/$CHANGED_DIR" ;;
+        esac
+        cd "pr-branch${REL_DIR}"
+        apidiff -m -incompatible /tmp/baseline.apidiff . > /tmp/diff.txt
         # Ignore struct comparability changes, as they are common and accepted.
-        sed -i '/: old is comparable, new is not/d' ./diff.txt
+        sed -i '/: old is comparable, new is not/d' /tmp/diff.txt
         # Ignore union type-set expansions breaking coincidental subset relationships between *Member constraint interfaces.
-        sed -i '/Member: no longer implements .*Member$/d' ./diff.txt
-        sed -i '/VideoGenerationMask.MaskMode: changed from string to VideoGenerationMaskMode/d' ./diff.txt
-        sed -i '/ToolComputerUse: removed/d' ./diff.txt
-        sed -i '/DistillationHyperParameters.LearningRateMultiplier: changed from float64 to float32/d' ./diff.txt
-        sed -i '/AudioTranscriptionConfig.AdaptationPhrases: removed/d' ./diff.txt
-        cat diff.txt && ! [ -s diff.txt ]
+        sed -i '/Member: no longer implements .*Member$/d' /tmp/diff.txt
+        if [ -s /tmp/diff.txt ]; then
+          cat /tmp/diff.txt
+          PR_COMMIT_MSG=$(git -C "$GITHUB_WORKSPACE/pr-branch" log -1 --format=%B HEAD^2 2>/dev/null || true)
+          PR_COMMIT_SUBJECT=$(printf '%s\n' "$PR_COMMIT_MSG" | head -n 1)
+          if [ "$HAS_BREAKING_LABEL" = "true" ] || \
+             { [ "$IS_SAME_REPO" = "true" ] && { \
+               printf '%s\n' "$PR_TITLE" | grep -qE '^[a-z]+(\([^)]+\))?!:' || \
+               printf '%s\n' "$PR_BODY" | grep -qE '^[[:space:]]*(BREAKING[ -]CHANGE|ALLOW_BREAKING_API):[[:space:]]*[^[:space:]]' || \
+               printf '%s\n' "$PR_COMMIT_SUBJECT" | grep -qE '^[a-z]+(\([^)]+\))?!:' || \
+               printf '%s\n' "$PR_COMMIT_MSG" | grep -qE '^[[:space:]]*(BREAKING[ -]CHANGE|ALLOW_BREAKING_API):[[:space:]]*[^[:space:]]'; \
+             }; }; then
+            echo "Breaking Go API changes explicitly allowed via PR label or same-repo breaking-change marker."
+            exit 0
+          fi
+          echo "::error::Incompatible Go API changes detected. Fix the breaking change, or explicitly opt in with the 'breaking change allowed' label (same-repo/Copybara PRs may also use feat!: / BREAKING CHANGE: / ALLOW_BREAKING_API: <reason>)."
+          exit 1
+        fi
     # TODO(b/425394445): figure out how to solve permission issue.
     # - name: Add breaking change label
     #   if: ${{ failure() && !github.event.pull_request.head.repo.fork }}

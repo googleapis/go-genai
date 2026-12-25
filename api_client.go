@@ -218,6 +218,10 @@ func patchHTTPOptions(options, patchOptions HTTPOptions) (*HTTPOptions, error) {
 	if err != nil {
 		return nil, err
 	}
+	// ExtrasRequestProvider is tagged `json:"-"`, so deepCopy (a JSON round
+	// trip) drops it. Restore the client-level provider here; a request-level
+	// provider, if set, overrides it below.
+	copyOption.ExtrasRequestProvider = options.ExtrasRequestProvider
 
 	// Deep copy the Headers map to avoid modifying the original options' map.
 	// The Python code effectively does this by creating a new dictionary.
@@ -334,7 +338,7 @@ func buildRequest(ctx context.Context, ac *apiClient, path string, body map[stri
 	}
 
 	if patchedHTTPOptions.ExtrasRequestProvider != nil {
-		body = httpOptions.ExtrasRequestProvider(body)
+		body = patchedHTTPOptions.ExtrasRequestProvider(body)
 	}
 
 	b := new(bytes.Buffer)

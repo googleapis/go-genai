@@ -28,6 +28,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 
 	sentencepiece "github.com/eliben/go-sentencepiece"
@@ -198,7 +200,7 @@ func (tok *LocalTokenizer) ComputeTokens(contents []*genai.Content) (*genai.Comp
 
 				for i, token := range tokens {
 					tokenIDs[i] = int64(token.ID)
-					tokenBytes[i] = []byte(token.Text)
+					tokenBytes[i] = tokenTextToBytes(token.Text)
 				}
 
 				role := "user" // Default role
@@ -216,6 +218,23 @@ func (tok *LocalTokenizer) ComputeTokens(contents []*genai.Content) (*genai.Comp
 	}
 
 	return &genai.ComputeTokensResult{TokensInfo: tokensInfo}, nil
+}
+
+// sentencePieceMarker is the word-boundary marker SentencePiece emits in
+// place of spaces (U+2581, "▁").
+const sentencePieceMarker = "▁"
+
+// tokenTextToBytes converts a SentencePiece piece to the raw bytes it
+// represents, matching the Python and JS local tokenizers: byte-fallback
+// pieces such as "<0xF0>" decode to their single byte value, and any other
+// piece has its SentencePiece marker replaced by a space.
+func tokenTextToBytes(text string) []byte {
+	if len(text) == 6 && strings.HasPrefix(text, "<0x") && strings.HasSuffix(text, ">") {
+		if v, err := strconv.ParseUint(text[3:5], 16, 8); err == nil {
+			return []byte{byte(v)}
+		}
+	}
+	return []byte(strings.ReplaceAll(text, sentencePieceMarker, " "))
 }
 
 // textsAccumulator accumulates text from Content objects for tokenization.

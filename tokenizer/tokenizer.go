@@ -310,6 +310,9 @@ func (ta *textsAccumulator) addTool(tool *genai.Tool) {
 		if fd.Parameters != nil {
 			ta.addSchema(fd.Parameters)
 		}
+		if fd.Response != nil {
+			ta.addSchema(fd.Response)
+		}
 	}
 }
 
@@ -319,6 +322,9 @@ func (ta *textsAccumulator) addSchema(schema *genai.Schema) {
 		return
 	}
 
+	if schema.Format != "" {
+		ta.texts = append(ta.texts, schema.Format)
+	}
 	if schema.Description != "" {
 		ta.texts = append(ta.texts, schema.Description)
 	}
@@ -336,6 +342,9 @@ func (ta *textsAccumulator) addSchema(schema *genai.Schema) {
 	}
 	if schema.Items != nil {
 		ta.addSchema(schema.Items)
+	}
+	if schema.Example != nil {
+		ta.traverseAny(schema.Example)
 	}
 }
 

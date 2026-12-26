@@ -7,16 +7,9 @@ retract v1.11.0 // Retracted due to breaking change on GenerateVideos
 require (
 	cloud.google.com/go v0.116.0
 	cloud.google.com/go/auth v0.9.3
+	github.com/coder/websocket v1.8.15
 	github.com/eliben/go-sentencepiece v0.7.0
 	github.com/google/go-cmp v0.7.0
-	github.com/gorilla/websocket v1.5.3
-	github.com/stretchr/testify v1.8.1
-)
-
-require (
-	github.com/davecgh/go-spew v1.1.1 // indirect
-	github.com/pmezard/go-difflib v1.0.0 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
 require (

@@ -24,7 +24,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 )
 
 // Preview. Live serves as the entry point for establishing real-time WebSocket
@@ -53,7 +53,7 @@ type Session struct {
 // Preview. Connect establishes a WebSocket connection to the specified
 // model with the given configuration. It sends the initial
 // setup message and returns a [Session] object representing the connection.
-func (r *Live) Connect(context context.Context, model string, config *LiveConnectConfig) (*Session, error) {
+func (r *Live) Connect(ctx context.Context, model string, config *LiveConnectConfig) (*Session, error) {
 	// TODO: b/406076143 - Support per request HTTP options.
 	if config != nil && config.HTTPOptions != nil {
 		return nil, fmt.Errorf("live module does not support httpOptions at request-level in LiveConnectConfig yet. Please use the client-level httpOptions configuration instead")
@@ -78,7 +78,7 @@ func (r *Live) Connect(context context.Context, model string, config *LiveConnec
 	if r.apiClient.clientConfig.Backend == BackendVertexAI {
 		hasStandardAuth := r.apiClient.clientConfig.Project != "" && r.apiClient.clientConfig.Location != ""
 		if r.apiClient.clientConfig.Credentials != nil {
-			token, err := r.apiClient.clientConfig.Credentials.Token(context)
+			token, err := r.apiClient.clientConfig.Credentials.Token(ctx)
 			if err != nil {
 				return nil, fmt.Errorf("failed to get token: %w", err)
 			}
@@ -121,17 +121,17 @@ func (r *Live) Connect(context context.Context, model string, config *LiveConnec
 		}
 	}
 
-	conn, resp, err := websocket.DefaultDialer.Dial(u.String(), header)
+	conn, resp, err := websocket.Dial(ctx, u.String(), &websocket.DialOptions{HTTPHeader: header})
 	if err != nil {
 		if resp != nil {
 			// The server answered the handshake with an HTTP response instead of
 			// upgrading the connection. Wrap it as an APIError so that callers can
-			// read the status code with errors.As, while errors.Is still matches
-			// websocket.ErrBadHandshake.
+			// read the status code with errors.As.
 			return nil, fmt.Errorf("Connect to %s failed: %w: %w", u.String(), err, newAPIError(resp))
 		}
 		return nil, fmt.Errorf("Connect to %s failed: %w", u.String(), err)
 	}
+	conn.SetReadLimit(-1)
 	s := &Session{
 		conn:      conn,
 		apiClient: r.apiClient,
@@ -163,7 +163,7 @@ func (r *Live) Connect(context context.Context, model string, config *LiveConnec
 	if err != nil {
 		return nil, fmt.Errorf("marshal LiveClientSetup failed: %w", err)
 	}
-	err = s.conn.WriteMessage(websocket.TextMessage, clientBytes)
+	err = s.conn.Write(context.Background(), websocket.MessageText, clientBytes)
 	if err != nil {
 		return nil, fmt.Errorf("failed to write LiveClientSetup: %w", err)
 	}
@@ -261,7 +261,7 @@ func (s *Session) SendRealtimeInput(input LiveRealtimeInput) error {
 	if err != nil {
 		return fmt.Errorf("marshal client message error: %w", err)
 	}
-	return s.conn.WriteMessage(websocket.TextMessage, []byte(data))
+	return s.conn.Write(context.Background(), websocket.MessageText, []byte(data))
 }
 
 // Preview. LiveToolResponseInput is the input for [SendToolResponse].
@@ -313,7 +313,7 @@ func (s *Session) send(input *LiveClientMessage) error {
 	if err != nil {
 		return fmt.Errorf("marshal client message error: %w", err)
 	}
-	return s.conn.WriteMessage(websocket.TextMessage, []byte(data))
+	return s.conn.Write(context.Background(), websocket.MessageText, []byte(data))
 }
 
 // Preview. Receive reads a LiveServerMessage from the connection.
@@ -328,7 +328,7 @@ func (s *Session) Receive() (*LiveServerMessage, error) {
 		s.bufferedMessage = nil
 		return msg, nil
 	}
-	messageType, msgBytes, err := s.conn.ReadMessage()
+	messageType, msgBytes, err := s.conn.Read(context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -363,7 +363,7 @@ func (s *Session) Receive() (*LiveServerMessage, error) {
 // Preview. Close terminates the connection.
 func (s *Session) Close() error {
 	if s != nil && s.conn != nil {
-		return s.conn.Close()
+		return s.conn.CloseNow()
 	}
 	return nil
 }

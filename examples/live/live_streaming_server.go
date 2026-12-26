@@ -29,7 +29,7 @@ import (
 
 	_ "embed"
 
-	"github.com/gorilla/websocket"
+	"github.com/coder/websocket"
 	"google.golang.org/genai"
 )
 
@@ -41,8 +41,6 @@ var modelFlag = flag.String("model", "", "Model name")
 
 var voiceSampleAudio []byte
 var consentAudio []byte
-
-var upgrader = websocket.Upgrader{} // use default options
 
 //go:embed live_streaming.html
 var homeTemplate string
@@ -56,13 +54,14 @@ var homeTemplate string
 // and send them to the GenAI service.
 func live(w http.ResponseWriter, r *http.Request) {
 	// Attempt to upgrade the HTTP connection to a WebSocket connection.
-	c, err := upgrader.Upgrade(w, r, nil)
+	c, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		// Log fatal error if the WebSocket upgrade fails (e.g., invalid request headers).
 		log.Fatal("upgrade error: ", err)
 		return
 	}
-	defer c.Close()
+	c.SetReadLimit(-1)
+	defer c.CloseNow()
 
 	ctx := context.Background()
 	client, err := genai.NewClient(ctx, nil)
@@ -132,7 +131,7 @@ func live(w http.ResponseWriter, r *http.Request) {
 				log.Fatal("marhal model response error: ", message, err)
 			}
 			// Send the JSON message to the client WebSocket.
-			err = c.WriteMessage(websocket.TextMessage, messageBytes) // Use TextMessage type for JSON
+			err = c.Write(ctx, websocket.MessageText, messageBytes) // Use TextMessage type for JSON
 			if err != nil {
 				// Log error and break the loop if writing to the client WebSocket fails (e.g., client disconnected).
 				log.Println("write message error: ", err)
@@ -144,7 +143,7 @@ func live(w http.ResponseWriter, r *http.Request) {
 	// Main loop to read messages from the client and send to the GenAI service
 	for {
 		// Read the next message from the client WebSocket.
-		_, message, err := c.ReadMessage()
+		_, message, err := c.Read(ctx)
 		if err != nil {
 			// Log error and break the loop if reading from the client WebSocket fails (e.g., client disconnected).
 			log.Println("read from client error: ", err)
@@ -248,4 +247,3 @@ func main() {
 		log.Fatal(err)
 	}
 }
-

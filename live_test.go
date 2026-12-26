@@ -22,11 +22,12 @@ import (
 	"net/http/httptest"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 
 	"cloud.google.com/go/auth"
+	"github.com/coder/websocket"
 	"github.com/google/go-cmp/cmp"
-	"github.com/gorilla/websocket"
 )
 
 type mockCredentials struct {
@@ -270,10 +271,13 @@ func TestLiveConnect(t *testing.T) {
 
 	for _, tt := range connectTests {
 		t.Run(tt.desc, func(t *testing.T) {
-			var upgrader = websocket.Upgrader{}
 			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				conn, _ := upgrader.Upgrade(w, r, nil)
-				defer conn.Close()
+				conn, err := websocket.Accept(w, r, nil)
+				if err != nil {
+					return
+				}
+				conn.SetReadLimit(-1)
+				defer conn.CloseNow()
 
 				if tt.config != nil && tt.clientHTTPOpts != nil {
 					if tt.wantHeaders != nil {
@@ -294,7 +298,7 @@ func TestLiveConnect(t *testing.T) {
 					}
 				}
 
-				mt, message, err := conn.ReadMessage()
+				mt, message, err := conn.Read(r.Context())
 
 				if err != nil {
 					if tt.wantErr {
@@ -307,7 +311,7 @@ func TestLiveConnect(t *testing.T) {
 					t.Errorf("Request message mismatch got %s, want %s", string(message), tt.wantRequestBody)
 				}
 				if tt.wantErr {
-					conn.Close()
+					conn.CloseNow()
 					return
 				}
 
@@ -315,7 +319,7 @@ func TestLiveConnect(t *testing.T) {
 					tt.fakeResponseBody = `{"setupComplete":{}}`
 				}
 
-				err = conn.WriteMessage(mt, []byte(tt.fakeResponseBody))
+				err = conn.Write(r.Context(), mt, []byte(tt.fakeResponseBody))
 				if err != nil {
 					t.Fatalf("WriteMessage: %v", err)
 				}
@@ -726,17 +730,23 @@ func TestLiveConnect(t *testing.T) {
 // Helper function to set up a test websocket server.
 func setupTestWebsocketServer(t *testing.T, wantRequestBodySlice []string, fakeResponseBodySlice []string) *httptest.Server {
 	t.Helper()
-
-	var upgrader = websocket.Upgrader{}
+	var handlers sync.WaitGroup
+	t.Cleanup(handlers.Wait)
 
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		conn, _ := upgrader.Upgrade(w, r, nil)
-		defer conn.Close()
+		handlers.Add(1)
+		defer handlers.Done()
+		conn, err := websocket.Accept(w, r, nil)
+		if err != nil {
+			return
+		}
+		conn.SetReadLimit(-1)
+		defer conn.CloseNow()
 
 		index := 0
 
 		for {
-			mt, message, err := conn.ReadMessage()
+			mt, message, err := conn.Read(r.Context())
 			if err != nil {
 				t.Logf("read error: %v", err)
 				break
@@ -744,7 +754,7 @@ func setupTestWebsocketServer(t *testing.T, wantRequestBodySlice []string, fakeR
 			if diff := cmp.Diff(string(message), wantRequestBodySlice[index]); diff != "" {
 				t.Errorf("Request message mismatch (-want +got):\n%s", diff)
 			}
-			err = conn.WriteMessage(mt, []byte(fakeResponseBodySlice[index]))
+			err = conn.Write(r.Context(), mt, []byte(fakeResponseBodySlice[index]))
 			index++
 			if err != nil {
 				t.Logf("write error: %v", err)
@@ -815,19 +825,18 @@ func TestLiveConnectSDKHeaders(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
 			headers := make(chan http.Header, 1)
-			upgrader := websocket.Upgrader{}
 			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				headers <- r.Header.Clone()
-				conn, err := upgrader.Upgrade(w, r, nil)
+				conn, err := websocket.Accept(w, r, nil)
 				if err != nil {
 					return
 				}
-				defer conn.Close()
-				mt, _, err := conn.ReadMessage()
+				defer conn.CloseNow()
+				mt, _, err := conn.Read(r.Context())
 				if err != nil {
 					return
 				}
-				if err := conn.WriteMessage(mt, []byte(`{"setupComplete":{}}`)); err != nil {
+				if err := conn.Write(r.Context(), mt, []byte(`{"setupComplete":{}}`)); err != nil {
 					t.Errorf("WriteMessage: %v", err)
 				}
 			}))
@@ -907,9 +916,6 @@ func TestLiveConnectHandshakeError(t *testing.T) {
 			}
 
 			_, err = client.Live.Connect(ctx, "test-model", nil)
-			if !errors.Is(err, websocket.ErrBadHandshake) {
-				t.Errorf("Connect() error = %v, want websocket.ErrBadHandshake", err)
-			}
 			var apiErr APIError
 			if !errors.As(err, &apiErr) {
 				t.Fatalf("Connect() error = %v, want APIError", err)

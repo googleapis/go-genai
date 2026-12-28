@@ -300,7 +300,7 @@ func (rac *replayAPIClient) assertRequest(sdkRequest *http.Request, replayReques
 	}
 
 	opts := cmp.Options{
-		stringComparator,
+		stringComparator(),
 	}
 
 	if diff := cmp.Diff(got, want, opts); diff != "" {
@@ -390,19 +390,25 @@ func convertKeysToCamelCase(v any, parentKey string) any {
 	}
 }
 
-var stringComparator = cmp.Comparer(func(x, y string) bool {
-	if timeStringComparator(x, y) || base64StringComparator(x, y) || floatStringComparator(x, y) {
-		return true
-	}
-	if x == y {
-		return true
-	}
-	// Special case for ephemeral token, in which the fieldmask was reordered.
-	if strings.Contains(x, "generationConfig.") && len(x) == len(y) {
-		return true
-	}
-	return false
-})
+// stringComparator and floatComparator are functions rather than package-level
+// variables on purpose: initializing cmp.Comparer values at package init time
+// keeps go-cmp (and, through its use of reflect.Type.Method, every exported
+// method) reachable in every binary that imports this package.
+func stringComparator() cmp.Option {
+	return cmp.Comparer(func(x, y string) bool {
+		if timeStringComparator(x, y) || base64StringComparator(x, y) || floatStringComparator(x, y) {
+			return true
+		}
+		if x == y {
+			return true
+		}
+		// Special case for ephemeral token, in which the fieldmask was reordered.
+		if strings.Contains(x, "generationConfig.") && len(x) == len(y) {
+			return true
+		}
+		return false
+	})
+}
 
 func sanitizeHeadersForComparison(item map[string]any) {
 	sdkHTTPResponse, ok := item["sdkHttpResponse"].(map[string]any)
@@ -462,9 +468,11 @@ func sanitizeHeadersForComparison(item map[string]any) {
 	sdkHTTPResponse["headers"] = processedHeaders
 }
 
-var floatComparator = cmp.Comparer(func(x, y float64) bool {
-	return math.Abs(x-y) < 1e-6
-})
+func floatComparator() cmp.Option {
+	return cmp.Comparer(func(x, y float64) bool {
+		return math.Abs(x-y) < 1e-6
+	})
+}
 
 var floatStringComparator = func(x, y string) bool {
 	vx, err := strconv.ParseFloat(x, 64)

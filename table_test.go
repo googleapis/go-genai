@@ -572,7 +572,7 @@ func TestTable(t *testing.T) {
 								}
 								omitEmptyValues(want)
 								omitEmptyValues(got)
-								opts := cmp.Options{stringComparator, floatComparator}
+								opts := cmp.Options{stringComparator(), floatComparator()}
 								if diff := cmp.Diff(got, want, opts); diff != "" {
 									t.Errorf("Responses had diff (-got +want):\n%v\n %v\n\n %v", diff, got, want)
 								}

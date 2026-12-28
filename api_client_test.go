@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -1657,6 +1658,59 @@ func TestUploadFile(t *testing.T) {
 				t.Errorf("uploadedFile.MIMEType mismatch: want 'text/plain', got '%s'", uploadedFile.MIMEType)
 			}
 
+		})
+	}
+}
+
+func TestUploadMissingStatusHeaderReportsLastResponse(t *testing.T) {
+	tests := []struct {
+		name       string
+		statusCode int
+		body       string
+		wantInErr  []string
+	}{
+		{
+			name:       "error status keeps server message",
+			statusCode: http.StatusTooManyRequests,
+			body:       `{"error":{"code":429,"message":"quota exceeded","status":"RESOURCE_EXHAUSTED"}}`,
+			wantInErr:  []string{"offset 0", "429", "quota exceeded"},
+		},
+		{
+			name:       "2xx without status header reports status and body",
+			statusCode: http.StatusOK,
+			body:       `{"unexpected":"payload"}`,
+			wantInErr:  []string{"offset 0", "missing X-Goog-Upload-Status", "200", "unexpected"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var calls int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				atomic.AddInt32(&calls, 1)
+				w.WriteHeader(tt.statusCode)
+				if _, err := io.WriteString(w, tt.body); err != nil {
+					t.Errorf("failed to write response body: %v", err)
+				}
+			}))
+			defer server.Close()
+
+			ac := &apiClient{clientConfig: &ClientConfig{HTTPClient: server.Client(), APIKey: "k"}}
+			_, err := ac.upload(context.Background(), strings.NewReader("hello"), server.URL+"/upload", &HTTPOptions{Headers: http.Header{}})
+			if err == nil {
+				t.Fatal("upload() returned nil error, want error")
+			}
+			if got := atomic.LoadInt32(&calls); got != maxRetryCount {
+				t.Errorf("server calls = %d, want %d", got, maxRetryCount)
+			}
+			msg := err.Error()
+			if strings.Contains(msg, "closed") {
+				t.Errorf("error must not report a closed body, got: %v", err)
+			}
+			for _, want := range tt.wantInErr {
+				if !strings.Contains(msg, want) {
+					t.Errorf("error %q does not contain %q", msg, want)
+				}
+			}
 		})
 	}
 }

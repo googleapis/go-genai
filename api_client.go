@@ -746,6 +746,11 @@ func (ac *apiClient) upload(ctx context.Context, r io.Reader, uploadURL string, 
 			if resp.Header.Get("X-Goog-Upload-Status") != "" {
 				break
 			}
+			if attempt == maxRetryCount-1 {
+				// Last attempt: keep the body open so the failure can be
+				// reported with the server's actual response below.
+				break
+			}
 			resp.Body.Close()
 
 			select {
@@ -756,6 +761,16 @@ func (ac *apiClient) upload(ctx context.Context, r io.Reader, uploadURL string, 
 			}
 		}
 		defer resp.Body.Close()
+
+		if resp.Header.Get("X-Goog-Upload-Status") == "" {
+			// All attempts returned no X-Goog-Upload-Status header. Report the
+			// last response instead of treating it as a valid chunk response.
+			if !httpStatusOk(resp) {
+				return nil, fmt.Errorf("upload failed for chunk at offset %d after %d attempts: %w", offset, maxRetryCount, newAPIError(resp))
+			}
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+			return nil, fmt.Errorf("upload failed for chunk at offset %d after %d attempts: missing X-Goog-Upload-Status header (HTTP %s): %s", offset, maxRetryCount, resp.Status, body)
+		}
 
 		respBody, err = deserializeUnaryResponse(resp)
 		if err != nil {

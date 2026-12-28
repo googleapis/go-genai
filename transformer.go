@@ -339,7 +339,9 @@ func tFileName(name any) (string, error) {
 					return "", fmt.Errorf("could not find 'files/' in URI: %s", name)
 				}
 				suffix := parts[1]
-				re := regexp.MustCompile("^[a-z0-9]+")
+				// File IDs are lowercase alphanumeric characters or dashes and
+				// cannot start with a dash, so dashes must be kept in the match.
+				re := regexp.MustCompile("^[a-z0-9][a-z0-9-]*")
 				match := re.FindStringSubmatch(suffix)
 				if len(match) == 0 {
 					return "", fmt.Errorf("could not extract file name from URI: %s", name)

@@ -1106,6 +1106,116 @@ func TestFileSearchStoresDownloadMedia(t *testing.T) {
 	}
 }
 
+func TestTFileName(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    string
+		wantErr bool
+	}{
+		{name: "plain ID", input: "abc123", want: "abc123"},
+		{name: "files prefix", input: "files/abc123", want: "abc123"},
+		{name: "files prefix with dashes", input: "files/my-report-2", want: "my-report-2"},
+		{name: "URI", input: "https://generativelanguage.googleapis.com/v1beta/files/abc123", want: "abc123"},
+		{name: "URI with dashes", input: "https://generativelanguage.googleapis.com/v1beta/files/my-report-2", want: "my-report-2"},
+		{name: "http URI with dashes", input: "http://localhost:8080/v1beta/files/my-report-2", want: "my-report-2"},
+		{name: "download URI with dashes", input: "https://generativelanguage.googleapis.com/v1beta/files/my-report-2:download?alt=media", want: "my-report-2"},
+		{name: "URI with query", input: "https://generativelanguage.googleapis.com/v1beta/files/my-report-2?key=x", want: "my-report-2"},
+		{name: "URI with only a dash", input: "https://generativelanguage.googleapis.com/v1beta/files/-", wantErr: true},
+		{name: "URI with leading dash", input: "https://generativelanguage.googleapis.com/v1beta/files/-abc", wantErr: true},
+		{name: "URI without files segment", input: "https://generativelanguage.googleapis.com/v1beta/models/abc", wantErr: true},
+		{name: "URI with empty ID", input: "https://generativelanguage.googleapis.com/v1beta/files/", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := tFileName(tt.input)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("tFileName(%q) = %q, want error", tt.input, got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("tFileName(%q) returned unexpected error: %v", tt.input, err)
+			}
+			if got != tt.want {
+				t.Errorf("tFileName(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+// TestFilesURIWithDashes checks that file IDs containing dashes are not
+// truncated when a full file URI is passed to Get, Delete and Download.
+func TestFilesURIWithDashes(t *testing.T) {
+	var gotMethod, gotPath string
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod, gotPath = r.Method, r.URL.Path
+		if _, err := w.Write([]byte("{}")); err != nil {
+			t.Errorf("Failed to write response: %v", err)
+		}
+	}))
+	defer ts.Close()
+
+	client, err := NewClient(context.Background(), &ClientConfig{
+		Backend:     BackendGeminiAPI,
+		APIKey:      "test-api-key",
+		HTTPOptions: HTTPOptions{BaseURL: ts.URL, APIVersion: "v1"},
+		HTTPClient:  ts.Client(),
+	})
+	if err != nil {
+		t.Fatalf("NewClient failed: %v", err)
+	}
+	ctx := context.Background()
+	const fileURI = "https://generativelanguage.googleapis.com/v1beta/files/my-report-2"
+
+	tests := []struct {
+		name       string
+		call       func() error
+		wantMethod string
+		wantPath   string
+	}{
+		{
+			name:       "Get with name",
+			call:       func() error { _, err := client.Files.Get(ctx, "files/my-report-2", nil); return err },
+			wantMethod: http.MethodGet,
+			wantPath:   "/v1/files/my-report-2",
+		},
+		{
+			name:       "Get with URI",
+			call:       func() error { _, err := client.Files.Get(ctx, fileURI, nil); return err },
+			wantMethod: http.MethodGet,
+			wantPath:   "/v1/files/my-report-2",
+		},
+		{
+			name:       "Delete with URI",
+			call:       func() error { _, err := client.Files.Delete(ctx, fileURI, nil); return err },
+			wantMethod: http.MethodDelete,
+			wantPath:   "/v1/files/my-report-2",
+		},
+		{
+			name: "Download with download URI",
+			call: func() error {
+				_, err := client.Files.Download(ctx, &File{DownloadURI: fileURI + ":download?alt=media"}, nil)
+				return err
+			},
+			wantMethod: http.MethodGet,
+			wantPath:   "/v1/files/my-report-2:download",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gotMethod, gotPath = "", ""
+			if err := tt.call(); err != nil {
+				t.Fatalf("call failed: %v", err)
+			}
+			if gotMethod != tt.wantMethod || gotPath != tt.wantPath {
+				t.Errorf("request = %s %s, want %s %s", gotMethod, gotPath, tt.wantMethod, tt.wantPath)
+			}
+		})
+	}
+}
+
 func TestTFileNameValidation(t *testing.T) {
 	invalidNames := []string{
 		"",
